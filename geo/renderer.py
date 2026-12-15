@@ -203,15 +203,20 @@ def render_panorama(terrain: Terrain, lat: float, lon: float, height_m: float = 
                     az_step_deg: float = 0.1, az_start_deg: float = 0.0, az_end_deg: float = 360.0,
                     radius_m: float = 60_000.0, k: float = DEFAULT_K,
                     near_step_m: float = 15.0, rel_step: float = 0.002,
-                    keep_grid: bool = False, chunk: int = 600) -> Panorama:
+                    keep_grid: bool = False, chunk: int = 600,
+                    ground_m: float | None = None) -> Panorama:
     """관측점 (lat, lon), 지면 위 height_m 에서 본 하늘선을 렌더합니다.
 
+    ground_m: 관측점 지면의 해발 높이(m)를 직접 줄 때. None 이면 DEM 쌍선형 보간값.
+      뾰족한 봉우리 꼭대기는 30m DEM 에서 수십 m 낮게 나옵니다 (백운대: DEM 794.9m, 실제 835.6m).
+      그러면 바로 옆 지형이 시야를 막아 먼 봉우리가 사라지므로, 꼭대기에서는 알려진 높이를 주세요.
     반환 Panorama: azimuth_deg, skyline_elev_deg, skyline_dist_m (모두 길이 n_az 배열).
     DEM 범위를 벗어난 표본은 무시합니다 (관측점이 DEM 가장자리 근처면 그 방향 하늘선이 낮게 나옴).
     """
-    ground = float(terrain.sample(lat, lon))
-    if not np.isfinite(ground):
+    dem_ground = float(terrain.sample(lat, lon))
+    if not np.isfinite(dem_ground):
         raise ValueError("관측점이 DEM 범위 밖입니다")
+    ground = dem_ground if ground_m is None else float(ground_m)
     eye = ground + height_m
     az = np.arange(az_start_deg, az_end_deg - 1e-9, az_step_deg)
     rng = range_samples(radius_m, near_step_m, rel_step)

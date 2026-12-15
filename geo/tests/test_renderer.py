@@ -92,3 +92,20 @@ def test_far_curvature_correction():
     # 함수 자체도 같은 식
     assert elevation_angle_deg(H, 1.6, near, k=0.13) == pytest.approx(
         math.degrees(math.atan((H - 1.6 - curvature_drop_m(near, 0.13)) / near)))
+
+
+def test_ground_override_for_sharp_summit():
+    """뾰족한 꼭대기: DEM 이 낮게 잡으면 옆 지형에 가려 먼 산이 안 보임. 실제 높이를 주면 보임."""
+    # 관측점 옆 150m 에 DEM 지면보다 20m 높은 둔덕, 그 너머 북쪽 10km 에 낮은 산(꼭대기가 수평선 아래)
+    knob = destination(LAT, LON, 0.0, 150.0)
+    far = destination(LAT, LON, 0.0, 10000.0)
+    mesas = [(LAT, LON, 100.0, 5.0, 60.0),                       # 관측 봉우리(DEM 에선 깎여 낮음)
+             (float(knob[0]), float(knob[1]), 120.0, 10.0, 60.0),  # 옆 바위
+             (float(far[0]), float(far[1]), 60.0, 40.0, 1500.0)]   # 먼 낮은 산
+    t = synth_terrain(0.12, 1.0, mesas)
+    peak = [Peak("먼산", float(far[0]), float(far[1]), ele=60.0)]
+    low = render_panorama(t, LAT, LON, radius_m=12000)              # DEM 지면 약 100m
+    assert visible_peaks(t, low, peak) == []
+    high = render_panorama(t, LAT, LON, radius_m=12000, ground_m=160.0)
+    assert high.eye_m == pytest.approx(161.6)
+    assert [v["name"] for v in visible_peaks(t, high, peak)] == ["먼산"]

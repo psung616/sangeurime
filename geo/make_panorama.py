@@ -87,6 +87,8 @@ def main():
     ap.add_argument("--radius", type=float, default=60000)
     ap.add_argument("--k", type=float, default=0.13)
     ap.add_argument("--height", type=float, default=1.6)
+    ap.add_argument("--ground", choices=["osm", "dem"], default="osm",
+                    help="관측 지면 높이: osm=봉우리 OSM 높이(DEM 보다 높을 때), dem=DEM 보간값")
     a = ap.parse_args()
 
     import matplotlib
@@ -102,8 +104,11 @@ def main():
     obs = find_observer(peaks, terrain, a.observer)
 
     t0 = time.perf_counter()
+    # 꼭대기 관측: DEM 은 뾰족한 꼭대기를 낮게 잡으므로 OSM 높이가 DEM 보다 높으면 그것을 지면으로 씀
+    dem_ground = float(terrain.sample(obs.lat, obs.lon))
+    ground = obs.ele if (a.ground == "osm" and obs.ele is not None and obs.ele > dem_ground) else None
     pano = render_panorama(terrain, obs.lat, obs.lon, height_m=a.height, radius_m=a.radius, k=a.k,
-                           keep_grid=True)
+                           keep_grid=True, ground_m=ground)
     t_render = time.perf_counter() - t0
     t0 = time.perf_counter()
     vis = visible_peaks(terrain, pano, peaks)
@@ -173,7 +178,7 @@ def main():
                                np.array([p.lon for p in peaks]))
     n_in = int(((dist > 200) & (dist <= a.radius)).sum())
     summary = dict(
-        observer=a.observer, observer_ground_m=round(pano.ground_m, 1),
+        observer=a.observer, observer_ground_m=round(pano.ground_m, 1), observer_dem_ground_m=round(dem_ground, 1), ground_src=("osm_ele" if ground is not None else "dem"),
         observer_osm_ele=obs.ele, eye_m=round(pano.eye_m, 1), radius_m=a.radius, k=a.k,
         az_step_deg=0.1, n_azimuth=int(pano.azimuth_deg.size), n_range_samples=int(pano.ranges_m.size),
         dem_tiles=terrain.source, n_named_peaks_in_file=len(peaks), n_named_peaks_in_radius=n_in,

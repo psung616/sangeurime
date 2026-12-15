@@ -1,0 +1,26 @@
+{
+  "observer": "북한산(백운대)",
+  "observer_ground_m": 835.6,
+  "observer_dem_ground_m": 794.9,
+  "ground_src": "osm_ele",
+  "observer_osm_ele": 835.57,
+  "eye_m": 837.2,
+  "radius_m": 60000,
+  "k": 0.13,
+  "az_step_deg": 0.1,
+  "n_azimuth": 3600,
+  "n_range_samples": 1540,
+  "dem_tiles": "4 tiles from data/dem",
+  "n_named_peaks_in_file": 2948,
+  "n_named_peaks_in_radius": 1744,
+  "n_visible_peaks": 965,
+  "n_labeled": 60,
+  "n_height_from_dem": 39,
+  "seconds": {
+    "dem_load": 1.59,
+    "panorama": 1.05,
+    "visible_peaks": 0.82,
+    "depth_image_and_shading": 0.27
+  },
+  "label_rule": "importance = height_m - 2*distance_km, min sep 1.0 deg, max 60"
+}
