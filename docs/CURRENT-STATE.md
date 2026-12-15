@@ -1,20 +1,20 @@
 # 현재 상태
 
 > 이 문서는 "지금 이 순간 유효한 사실"입니다. 다른 문서와 다르면 이 문서가 우선합니다.
-> 마지막 갱신: 2026-12-15 (시험판 0 추가, D-014)
+> 마지막 갱신: 2026-12-15 (시험판 0 진행 중: 4.1 라이선스, 4.2 환경 완료)
 
 ## 1. 진행 상태
 
 | 단계 | 상태 |
 |---|---|
-| M0 준비 | 시작 전. 할 일은 `docs/M0-TASKS.md`. **가장 먼저 할 일: M0-13 시험판 0 (E001)**, 명세 `docs/specs/M0-13-PROTO0.md` (D-014) |
+| M0 준비 | 진행 중. 할 일은 `docs/M0-TASKS.md`. **M0-13 시험판 0 (E001, 2026-12-15 대표님 승인)** 진행 중, 명세 `docs/specs/M0-13-PROTO0.md` (D-014). 4.1 라이선스(GLO-30, OSM 모두 조건부) 완료, 4.2 환경 완료, 다음 4.3 theo 데이터와 렌더러 (데이터 내려받기는 2026-12-15 대표님 승인: DEM 타일 4장 약 175MB, Overpass 1회) |
 | M1~M6 | 시작 전 |
 
 ## 2. 환경
 - 저장소: GitHub `psung616/sangeurime` (비공개)
 - 학습 기기: 노트북 RTX 4050 Laptop(VRAM 6GB), RAM 32GB, Windows. Claude Office도 이 노트북에서 동작
 - 예비 기기: 집 PC RTX 5070 Ti(16GB), RAM 32GB. 대표님 승인 후에만 사용
-- Python 가상환경: 아직 없음 (M0-4)
+- Python 가상환경: 저장소 안 `.venv` (Python 3.12.10). 시험판 0용 CPU 패키지만 설치(numpy, scipy, rasterio(GDAL 3.12.2 포함), matplotlib, pillow, requests, pytest). 목록은 `requirements.txt`. PyTorch는 아직 (M0-4)
 - 수집 웹페이지: 아직 없음 (M0-6)
 - Claude 플랜: Pro
 - 노트북 저장소 위치: `C:\Users\psung\Documents\sangeurime\sangeurime` (바깥 폴더 안에 한 번 더 clone됨. 작업은 안쪽 폴더에서)
@@ -23,7 +23,7 @@
 ## 3. 데이터
 - 실제 사진: 0장 (수집 시작 전)
 - 평가셋: 없음
-- DEM, 지명 DB: 내려받기 전 (라이선스 확인 먼저)
+- DEM, 지명 DB: GLO-30, OSM 라이선스 판정 완료(조건부, `docs/LICENSES.md`). 내려받기는 시험판 0의 4.3에서
 
 ## 4. Claude Office 연결
 - 연결 전. 조건은 `docs/OFFICE-INTEGRATION.md`
