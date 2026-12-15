@@ -1,0 +1,22 @@
+# 사진, 좌표, 지형 데이터는 git에 올리지 않음 (CLAUDE.md 원칙 5)
+data/*
+!data/README.md
+
+# 학습 결과물 (지표와 요약만 올림)
+experiments/runs/*/checkpoints/
+experiments/runs/*/*.pt
+experiments/runs/*/*.onnx
+experiments/runs/*/samples/
+
+# 비밀
+.env
+.env.*
+*.key
+
+# 환경
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+dist/
+.vercel/

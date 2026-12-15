@@ -1,0 +1,35 @@
+# 현재 상태
+
+> 이 문서는 "지금 이 순간 유효한 사실"입니다. 다른 문서와 다르면 이 문서가 우선합니다.
+> 마지막 갱신: 2026-12-15 (저장소 생성)
+
+## 1. 진행 상태
+
+| 단계 | 상태 |
+|---|---|
+| M0 준비 | 시작 전. 할 일은 `docs/M0-TASKS.md` |
+| M1~M6 | 시작 전 |
+
+## 2. 환경
+- 저장소: GitHub `psung616/sangeurime` (비공개)
+- 학습 기기: 노트북 RTX 4050 Laptop(VRAM 6GB), RAM 32GB, Windows. Claude Office도 이 노트북에서 동작
+- 예비 기기: 집 PC RTX 5070 Ti(16GB), RAM 32GB. 대표님 승인 후에만 사용
+- Python 가상환경: 아직 없음 (M0-4)
+- 수집 웹페이지: 아직 없음 (M0-6)
+- Claude 플랜: Pro
+
+## 3. 데이터
+- 실제 사진: 0장 (수집 시작 전)
+- 평가셋: 없음
+- DEM, 지명 DB: 내려받기 전 (라이선스 확인 먼저)
+
+## 4. Claude Office 연결
+- 연결 전. 조건은 `docs/OFFICE-INTEGRATION.md`
+- 현재 Office의 Rachel과 밤샘 작업은 Office 저장소 폴더에서만 실행됨. 이 저장소에서 일하려면 Office 쪽에 작업 폴더 지정 기능이 필요함
+- 신규 직원(nadia, theo, hana)은 Office 명단과 그림이 없어서 Office 화면에 인턴으로 보임
+
+## 5. 아직 정하지 않은 것
+- 앱 이름 (보류)
+- 수집 웹페이지 사진 저장소 (Vercel Blob / Cloudflare R2)
+- 모바일 앱 프레임워크 (M3 말)
+- 수익 모델 (M6)
