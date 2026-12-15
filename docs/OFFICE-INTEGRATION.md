@@ -37,12 +37,14 @@ olivia에게 맡겨 주세요. 밤샘 작업과 화면 지시에서 Rachel이 �
       "Bash(powershell -File experiments/tools/launch.ps1:*)",
       "Bash(nvidia-smi:*)",
       "Bash(git add experiments/*)",
-      "Bash(git commit:*)"
+      "Bash(git commit:*)",
+      "Bash(git push origin main)"
     ]
   }
 }
 ```
-- push, 패키지 설치, 데이터 삭제는 허용 목록에 넣지 않습니다
+- push는 `git push origin main` 한 형태만 허용합니다 (강제 push 불가, D-015)
+- 패키지 설치, 데이터 삭제는 허용 목록에 넣지 않습니다
 - 노트북이 Windows라 셸이 PowerShell일 수 있습니다. 2번의 낮 시험에서 실제 명령 형태를 보고 맞춥니다
 
 ## 4. 밤샘 작업 항목 (Office의 `staff/night-jobs.md`에 추가할 내용)
@@ -56,7 +58,7 @@ experiments/README.md 의 "밤샘 실험 루프"를 그대로 하세요.
 2. 끝난 실험이 있으면 summary.md 와 registry.md 를 써요.
 3. GPU가 비어 있고 "승인" 실험이 있으면 맨 위 하나만 launch.ps1 로 시작해요. 없으면 시작하지 않아요.
 4. 다음 실험 제안은 2개까지 "제안"으로 추가해요. 승인 칸은 건드리지 않아요.
-5. experiments/reports/ 에 오늘 날짜로 아침 보고서를 쓰고, 로컬 커밋만 해요. push 하지 않아요.
+5. experiments/reports/ 에 오늘 날짜로 아침 보고서를 쓰고, 커밋하고 git push origin main 으로 올려요.
 보고는 5줄 이내로, 새 실험 승인은 "승인 필요:" 아래에 적어요.
 
 ## (꺼짐) 산그리메 수집함 정리

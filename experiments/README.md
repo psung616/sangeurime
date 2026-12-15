@@ -39,7 +39,7 @@ experiments/
 3. GPU가 비어 있고 "승인" 상태 실험이 있으면 **맨 위 하나만** `powershell -File experiments/tools/launch.ps1 <ID>`로 시작합니다. 실행은 분리되어 Claude 작업이 끝나도 계속 돌아갑니다
 4. 다음 실험 제안을 최대 2개 "제안" 상태로 추가합니다
 5. `reports/<날짜>.md`에 아침 보고서를 씁니다 (5줄 이내 + "승인 필요:")
-6. 로컬 git 커밋만 합니다. push는 하지 않습니다
+6. 커밋하고 `git push origin main`으로 올립니다 (D-015). 강제 push는 하지 않습니다
 
 ## 실행 도구의 안전장치 (`launch.ps1`이 스스로 검사)
 Claude의 판단에만 기대지 않도록, 도구가 직접 거부합니다.
