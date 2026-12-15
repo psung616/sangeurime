@@ -12,6 +12,8 @@
   mean(min(r^2, tau^2)) (잘린 제곱, 가림이나 잡음에 덜 민감).
 - 1단계(거친): 작은 (hfov, roll) 격자 x 전체 yaw(기준 간격) 를 한꺼번에 계산하고, 서로 nms_deg 넘게 떨어진 후보 K개를 고릅니다.
 - 2단계(세밀): 후보마다 (yaw, hfov, roll, pitch) 4차원 패턴 탐색(이웃 3^4, 나아지지 않으면 간격 절반), 가장 비용이 낮은 것을 답으로.
+- 나침반 사전정보(E002, CompassPrior): 창(A, 나침반 ± 창 안만) 또는 벌점(B, 전 방향 + 유계 벌점). 없으면 E001 과 똑같이 동작.
+  1단계(coarse_stage)는 사전정보와 무관해 여러 설정을 비교할 때 재사용합니다.
 """
 
 from __future__ import annotations
@@ -159,6 +161,9 @@ class MatchResult:
     roll_deg: float
     cost: float
     candidates: list = field(default_factory=list)  # [(yaw, cost)] 1단계 후보
+    global_coarse_yaw: float = float("nan")  # 사전정보 없이 1단계 비용이 가장 낮은 방위
+    coarse_ratio: float = 1.0                # 사전정보로 고른 1단계 최선 비용 / 전 방향 최소 비용 (>=1)
+    prior_edge: bool = False                 # 창 모드에서 답이 창 경계에 붙음 (정답이 창 밖일 수 있다는 신호)
 
 
 def _residual_cost(el_photo, el_ref, cfg: MatchConfig, detrend_x=None):
@@ -190,14 +195,53 @@ def _pick_cols(valid, n_points):
     return cols
 
 
-def match_skyline(y_photo, valid, width, height, hfov_meas, pitch_meas, roll_meas,
-                  ref_az, ref_el, cfg: MatchConfig | None = None) -> MatchResult:
-    """사진 하늘선 y_photo (W,)와 쓸 열 valid (W,) 로 방위(yaw)와 (hfov, pitch, roll)을 찾습니다.
+@dataclass
+class CompassPrior:
+    """폰 나침반 방향을 사전정보로 쓰는 방법 (E002).
 
-    hfov/pitch/roll_meas: 휴대폰이 알려 주는 값(EXIF 화각, 기울기 센서). 그 주변만 탐색합니다.
-    ref_az: 0부터 등간격인 기준 방위 (n,), ref_el: 기준 하늘선 올려본 각 (n,).
+    mode="window": 나침반 ± window_deg 안에서만 방위를 찾습니다 (A). 정답이 창 밖이면 찾을 수 없습니다.
+    mode="penalty": 전 방향을 찾되 비용에 벌점 lam * tau^2 * (1 - exp(-d^2 / (2 s^2))) 를 더합니다 (B).
+        d = 나침반과의 방위 차, s = pen_scale_deg. 벌점은 lam * tau^2 에서 멈추므로(유계) 하늘선이
+        확실히 더 잘 맞으면 나침반과 먼 방향도 답이 될 수 있습니다.
+        pen_in_refine=False 이면 벌점은 "어느 골짜기(후보)를 고를지"에만 쓰이고, 후보 안 위치는 하늘선만으로 정합니다
+        (E002 검증에서 벌점이 2단계에서 답을 나침반 쪽으로 끌어 5° 넘게 어긋나는 문제를 보고 추가).
+        후보끼리 최종 비교는 벌점을 더한 비용으로 합니다.
     """
-    cfg = cfg or MatchConfig()
+    compass_deg: float
+    mode: str = "window"
+    window_deg: float = 30.0
+    pen_lambda: float = 0.5
+    pen_scale_deg: float = 30.0
+    pen_in_refine: bool = True   # False: 벌점은 1단계 후보 고르기에만 쓰고 2단계 세밀 탐색은 하늘선 비용만으로
+
+    def penalty(self, yaw_deg, tau_deg):
+        d = angle_diff(yaw_deg, self.compass_deg)
+        if self.mode != "penalty":
+            return np.zeros_like(np.asarray(d, dtype=np.float64))
+        return self.pen_lambda * tau_deg ** 2 * (1.0 - np.exp(-0.5 * (d / self.pen_scale_deg) ** 2))
+
+    def inside(self, yaw_deg):
+        """창 안인지 (window 모드 기준. penalty 모드는 항상 True)."""
+        if self.mode != "window":
+            return np.ones_like(np.asarray(yaw_deg, dtype=bool), dtype=bool)
+        return np.abs(angle_diff(yaw_deg, self.compass_deg)) <= self.window_deg
+
+
+def truth_in_prior_window(yaw_true, prior: CompassPrior) -> bool:
+    """정답 방위가 나침반 창 안에 있는지 (실험 분석용. 앱에서는 정답을 모름)."""
+    return bool(prior.inside(yaw_true))
+
+
+@dataclass
+class CoarseOut:
+    xs: np.ndarray
+    ys: np.ndarray
+    best: np.ndarray        # (n_ref,) yaw 마다 거친 격자 최소 비용 (사전정보 없음)
+
+
+def coarse_stage(y_photo, valid, width, height, hfov_meas, pitch_meas, roll_meas, ref_az, ref_el,
+                 cfg: MatchConfig) -> CoarseOut:
+    """1단계: 거친 (hfov, roll) 격자 x 전체 yaw (기준 간격, 가장 가까운 표본). 사전정보와 무관해 재사용 가능."""
     cols = _pick_cols(valid, cfg.n_points)
     if cols.size < 10:
         raise ValueError("쓸 수 있는 하늘선 열이 너무 적습니다")
@@ -205,8 +249,6 @@ def match_skyline(y_photo, valid, width, height, hfov_meas, pitch_meas, roll_mea
     ys = y_photo[cols]
     step = float(ref_az[1] - ref_az[0])
     n_ref = ref_az.size
-
-    # 1단계: 거친 격자 x 전체 yaw (기준 간격, 가장 가까운 표본)
     best = np.full(n_ref, np.inf)
     shifts = np.arange(n_ref)[:, None]
     for dh, dr in itertools.product(cfg.coarse_hfov_rel, cfg.coarse_roll_deg):
@@ -215,8 +257,36 @@ def match_skyline(y_photo, valid, width, height, hfov_meas, pitch_meas, roll_mea
         idx = (k[None, :] + shifts) % n_ref  # (n_yaw, N)
         dx = xs if cfg.coarse_detrend else None
         best = np.minimum(best, _residual_cost(el, ref_el[idx], cfg, detrend_x=dx))
+    return CoarseOut(xs=xs, ys=ys, best=best)
+
+
+def match_skyline(y_photo, valid, width, height, hfov_meas, pitch_meas, roll_meas,
+                  ref_az, ref_el, cfg: MatchConfig | None = None, prior: CompassPrior | None = None,
+                  coarse: CoarseOut | None = None) -> MatchResult:
+    """사진 하늘선 y_photo (W,)와 쓸 열 valid (W,) 로 방위(yaw)와 (hfov, pitch, roll)을 찾습니다.
+
+    hfov/pitch/roll_meas: 휴대폰이 알려 주는 값(EXIF 화각, 기울기 센서). 그 주변만 탐색합니다.
+    ref_az: 0부터 등간격인 기준 방위 (n,), ref_el: 기준 하늘선 올려본 각 (n,).
+    prior: 나침반 사전정보 (E002). None 이면 E001 과 똑같이 동작합니다.
+    coarse: 같은 사진의 coarse_stage 결과 (여러 사전정보 설정을 비교할 때 재사용).
+    """
+    cfg = cfg or MatchConfig()
+    if coarse is None:
+        coarse = coarse_stage(y_photo, valid, width, height, hfov_meas, pitch_meas, roll_meas, ref_az, ref_el, cfg)
+    xs, ys, best_raw = coarse.xs, coarse.ys, coarse.best
+
+    best = best_raw
+    if prior is not None:
+        if prior.mode == "window":
+            best = np.where(prior.inside(ref_az), best_raw, np.inf)
+        elif prior.mode == "penalty":
+            best = best_raw + prior.penalty(ref_az, cfg.tau_deg)
+        else:
+            raise ValueError(f"모르는 사전정보 방법: {prior.mode}")
     cands = []
     for j in np.argsort(best):
+        if not np.isfinite(best[j]):
+            break
         yaw = float(ref_az[j])
         if all(abs(angle_diff(yaw, c0)) >= cfg.nms_deg for c0, _ in cands):
             cands.append((yaw, float(best[j])))
@@ -229,30 +299,51 @@ def match_skyline(y_photo, valid, width, height, hfov_meas, pitch_meas, roll_mea
     hi = np.array([np.inf, hfov_meas * (1 + cfg.hfov_range_rel), roll_meas + cfg.roll_range_deg,
                    pitch_meas + cfg.pitch_range_deg])
     nbr = np.array(list(itertools.product((-1, 0, 1), repeat=4)), dtype=np.float64)  # (81, 4)
+    pen_on = prior is not None and prior.mode == "penalty"
+    pen_refine = pen_on and prior.pen_in_refine
 
     def cost_many(P):
         az_rel, el = pixels_to_dirs(xs, ys, width, height, P[:, 1], 0.0, P[:, 3], P[:, 2])
-        return _residual_cost(el, periodic_interp(az_rel + P[:, :1], ref_az, ref_el), cfg)
+        c = _residual_cost(el, periodic_interp(az_rel + P[:, :1], ref_az, ref_el), cfg)
+        if pen_refine:
+            c = c + prior.penalty(P[:, 0], cfg.tau_deg)
+        return c
 
     best_p, best_c = None, np.inf
     for yaw0, _ in cands:
+        lo_k, hi_k = lo, hi
+        if prior is not None and prior.mode == "window":
+            # 나침반 근처로 펼친 방위에서 창 경계로 자름
+            yaw0 = float(prior.compass_deg + angle_diff(yaw0, prior.compass_deg))
+            lo_k, hi_k = lo.copy(), hi.copy()
+            lo_k[0] = prior.compass_deg - prior.window_deg
+            hi_k[0] = prior.compass_deg + prior.window_deg
         p = np.array([yaw0, hfov_meas, roll_meas, pitch_meas])
         c = float(cost_many(p[None, :])[0])
         st = np.array(cfg.refine_step0, dtype=np.float64)
         st[1] *= hfov_meas
         for _ in range(cfg.refine_iters):
-            P = np.clip(p[None, :] + nbr * st[None, :], lo, hi)
+            P = np.clip(p[None, :] + nbr * st[None, :], lo_k, hi_k)
             cs = cost_many(P)
             j = int(np.argmin(cs))
             if cs[j] < c - 1e-12:
                 p, c = P[j], float(cs[j])
             else:
                 st = st / 2.0
+        if pen_on and not pen_refine:
+            c = c + float(prior.penalty(p[0], cfg.tau_deg))
         if c < best_c:
             best_p, best_c = p, c
-    return MatchResult(yaw_deg=float(best_p[0] % 360.0), hfov_deg=float(best_p[1]),
-                       roll_deg=float(best_p[2]), pitch_deg=float(best_p[3]), cost=float(best_c),
-                       candidates=cands)
+    res = MatchResult(yaw_deg=float(best_p[0] % 360.0), hfov_deg=float(best_p[1]),
+                      roll_deg=float(best_p[2]), pitch_deg=float(best_p[3]), cost=float(best_c),
+                      candidates=cands)
+    # 진단 (사전정보가 있을 때만 의미 있음)
+    jg = int(np.argmin(best_raw))
+    res.global_coarse_yaw = float(ref_az[jg])
+    res.coarse_ratio = float(best_raw[int(np.argmin(best))] / max(best_raw[jg], 1e-12))
+    res.prior_edge = bool(prior is not None and prior.mode == "window"
+                          and abs(angle_diff(res.yaw_deg, prior.compass_deg)) >= prior.window_deg - 0.5)
+    return res
 
 
 def cost_at(y_photo, valid, width, height, yaw, hfov, pitch, roll, ref_az, ref_el, cfg: MatchConfig):

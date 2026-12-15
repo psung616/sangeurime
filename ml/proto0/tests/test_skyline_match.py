@@ -2,8 +2,8 @@
 
 import numpy as np
 
-from ml.proto0.skyline_match import (Camera, MatchConfig, angle_diff, match_skyline,
-                                     render_photo_skyline)
+from ml.proto0.skyline_match import (Camera, CompassPrior, MatchConfig, angle_diff, match_skyline,
+                                     render_photo_skyline, truth_in_prior_window)
 
 
 def synth_ref(seed=0, n=3600):
@@ -43,3 +43,24 @@ def test_finds_rotation_with_sensor_errors():
     y, valid = render_photo_skyline(cam, az, el)
     res = match_skyline(y, valid, 800, 600, hfov * 1.04, pitch - 1.5, roll + 2.5, az, el, MatchConfig())
     assert abs(angle_diff(res.yaw_deg, yaw)) < 0.5, res
+
+
+def test_compass_window_inside_and_outside():
+    """나침반 창이 정답을 포함하면 정답을 찾고, 창 밖이면 답이 창 안에 머물며 '정답이 창 밖'임이 표시됨 (E002)."""
+    az, el = synth_ref(3)
+    yaw, hfov, pitch, roll = 101.7, 60.0, 1.0, -0.5
+    cam = Camera(800, 600, hfov, yaw, pitch, roll)
+    y, valid = render_photo_skyline(cam, az, el)
+    # 나침반이 12° 틀림, 창 ±30°: 정답이 창 안 -> 찾음
+    good = CompassPrior(compass_deg=yaw + 12.0, mode="window", window_deg=30.0)
+    res = match_skyline(y, valid, 800, 600, hfov, pitch, roll, az, el, MatchConfig(), prior=good)
+    assert truth_in_prior_window(yaw, good)
+    assert abs(angle_diff(res.yaw_deg, yaw)) < 0.05, res
+    assert not res.prior_edge
+    # 나침반이 100° 틀림, 창 ±30°: 정답이 창 밖 -> 답은 창 안(틀림), 표시됨, 전 방향 1단계 최선은 정답 근처
+    bad = CompassPrior(compass_deg=yaw - 100.0, mode="window", window_deg=30.0)
+    res = match_skyline(y, valid, 800, 600, hfov, pitch, roll, az, el, MatchConfig(), prior=bad)
+    assert not truth_in_prior_window(yaw, bad)
+    assert abs(angle_diff(res.yaw_deg, bad.compass_deg)) <= 30.0 + 1e-6
+    assert abs(angle_diff(res.global_coarse_yaw, yaw)) < 1.0
+    assert res.coarse_ratio > 1.0

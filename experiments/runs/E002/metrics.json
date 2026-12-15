@@ -1,0 +1,743 @@
+{
+  "experiment": "E002",
+  "note": "합성 하늘선 + 가정한 나침반 오차. 실제 사진, 실제 나침반 정확도가 아님",
+  "n": 100,
+  "report_seed": 20261216,
+  "success_threshold_deg": 5.0,
+  "big_error_deg": 30.0,
+  "worse_margin_deg": 1.0,
+  "compass_models": [
+    {
+      "name": "G5",
+      "sigma_deg": 5.0,
+      "p_outlier": 0.0,
+      "outlier_deg": [
+        45.0,
+        90.0
+      ]
+    },
+    {
+      "name": "G15",
+      "sigma_deg": 15.0,
+      "p_outlier": 0.0,
+      "outlier_deg": [
+        45.0,
+        90.0
+      ]
+    },
+    {
+      "name": "G30",
+      "sigma_deg": 30.0,
+      "p_outlier": 0.0,
+      "outlier_deg": [
+        45.0,
+        90.0
+      ]
+    },
+    {
+      "name": "O15",
+      "sigma_deg": 15.0,
+      "p_outlier": 0.1,
+      "outlier_deg": [
+        45.0,
+        90.0
+      ]
+    }
+  ],
+  "main_method": "B_s30_l0.03",
+  "other_method": "A_win90",
+  "specs": {
+    "B_s30_l0.03": {
+      "mode": "penalty",
+      "pen_scale_deg": 30.0,
+      "pen_lambda": 0.03
+    },
+    "A_win90": {
+      "mode": "window",
+      "window_deg": 90.0
+    }
+  },
+  "match_config": {
+    "hfov_range_rel": 0.06,
+    "roll_range_deg": 3.6,
+    "pitch_range_deg": 2.4,
+    "n_points": 240,
+    "coarse_hfov_rel": [
+      -0.04,
+      0.0,
+      0.04
+    ],
+    "coarse_roll_deg": [
+      -2.4,
+      0.0,
+      2.4
+    ],
+    "top_k": 6,
+    "nms_deg": 2.0,
+    "offset": true,
+    "tau_deg": 0.5,
+    "coarse_detrend": true,
+    "detrend_clip_deg": 1.0,
+    "refine_iters": 14,
+    "refine_step0": [
+      0.4,
+      0.02,
+      1.0,
+      0.8
+    ]
+  },
+  "e001_reproduction": {
+    "ok": true,
+    "n_compared": 400,
+    "max_abs_yaw_diff_deg": 0.0,
+    "tolerance_deg": 0.0002
+  },
+  "git_commit": "bc170c1b221ba10a5d92777aa5e0bbf5670e66db",
+  "git_worktree_dirty_ml_geo": true,
+  "levels": {
+    "L0": {
+      "no_compass": {
+        "n": 100,
+        "median_err_deg": 0.00011573807329057217,
+        "p90_err_deg": 0.00035401809958273133,
+        "success_5deg": 1.0,
+        "n_over_30deg": 0,
+        "sec_per_photo_mean": 0.9041851080008201
+      },
+      "compass_only/G5": {
+        "n": 100,
+        "median_err_deg": 3.4552528206050397,
+        "p90_err_deg": 7.926344570973749,
+        "success_5deg": 0.7,
+        "n_over_30deg": 0
+      },
+      "B_s30_l0.03/G5": {
+        "n": 100,
+        "median_err_deg": 0.00034054391684890106,
+        "p90_err_deg": 0.0010295615298161922,
+        "success_5deg": 1.0,
+        "n_over_30deg": 0,
+        "sec_per_photo_mean": 0.9104304860022967,
+        "n_worse_than_compass": 0,
+        "n_compass_ok_but_match_fail": 0,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "A_win90/G5": {
+        "n": 100,
+        "median_err_deg": 0.00011573807327636132,
+        "p90_err_deg": 0.00035401809958273133,
+        "success_5deg": 1.0,
+        "n_over_30deg": 0,
+        "sec_per_photo_mean": 0.9122642420016928,
+        "n_worse_than_compass": 0,
+        "n_compass_ok_but_match_fail": 0,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "compass_only/G15": {
+        "n": 100,
+        "median_err_deg": 10.36575846181509,
+        "p90_err_deg": 23.779033712921223,
+        "success_5deg": 0.32,
+        "n_over_30deg": 2
+      },
+      "B_s30_l0.03/G15": {
+        "n": 100,
+        "median_err_deg": 0.0007838091566156891,
+        "p90_err_deg": 0.0019508251224863269,
+        "success_5deg": 1.0,
+        "n_over_30deg": 0,
+        "sec_per_photo_mean": 0.9136470990005182,
+        "n_worse_than_compass": 0,
+        "n_compass_ok_but_match_fail": 0,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "A_win90/G15": {
+        "n": 100,
+        "median_err_deg": 0.00011573807329057217,
+        "p90_err_deg": 0.00035401809958273133,
+        "success_5deg": 1.0,
+        "n_over_30deg": 0,
+        "sec_per_photo_mean": 0.9126377380013583,
+        "n_worse_than_compass": 0,
+        "n_compass_ok_but_match_fail": 0,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "compass_only/G30": {
+        "n": 100,
+        "median_err_deg": 20.73151692363018,
+        "p90_err_deg": 47.55806742584242,
+        "success_5deg": 0.14,
+        "n_over_30deg": 30
+      },
+      "B_s30_l0.03/G30": {
+        "n": 100,
+        "median_err_deg": 0.0011455804925759594,
+        "p90_err_deg": 0.003068795197239638,
+        "success_5deg": 0.99,
+        "n_over_30deg": 1,
+        "sec_per_photo_mean": 0.9178782880026847,
+        "n_worse_than_compass": 0,
+        "n_compass_ok_but_match_fail": 0,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "A_win90/G30": {
+        "n": 100,
+        "median_err_deg": 0.00011573807329057217,
+        "p90_err_deg": 0.00035401809958273133,
+        "success_5deg": 1.0,
+        "n_over_30deg": 0,
+        "sec_per_photo_mean": 0.9203176780015929,
+        "n_worse_than_compass": 0,
+        "n_compass_ok_but_match_fail": 0,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "compass_only/O15": {
+        "n": 100,
+        "median_err_deg": 10.883255594061012,
+        "p90_err_deg": 25.791530554215772,
+        "success_5deg": 0.29,
+        "n_over_30deg": 8
+      },
+      "B_s30_l0.03/O15": {
+        "n": 100,
+        "median_err_deg": 0.0007838091566156891,
+        "p90_err_deg": 0.0018487800225017285,
+        "success_5deg": 1.0,
+        "n_over_30deg": 0,
+        "sec_per_photo_mean": 0.9232153060025303,
+        "n_worse_than_compass": 0,
+        "n_compass_ok_but_match_fail": 0,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "A_win90/O15": {
+        "n": 100,
+        "median_err_deg": 0.00011573807329057217,
+        "p90_err_deg": 0.0003553485104760057,
+        "success_5deg": 0.99,
+        "n_over_30deg": 0,
+        "sec_per_photo_mean": 0.9205315840014373,
+        "n_worse_than_compass": 0,
+        "n_compass_ok_but_match_fail": 0,
+        "n_truth_outside_window": 1,
+        "n_truth_outside_and_fail": 1,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      }
+    },
+    "L1": {
+      "no_compass": {
+        "n": 100,
+        "median_err_deg": 0.002197917675303529,
+        "p90_err_deg": 0.0061501818529308165,
+        "success_5deg": 0.99,
+        "n_over_30deg": 1,
+        "sec_per_photo_mean": 0.9069578700012062
+      },
+      "compass_only/G5": {
+        "n": 100,
+        "median_err_deg": 3.4552528206050397,
+        "p90_err_deg": 7.926344570973749,
+        "success_5deg": 0.7,
+        "n_over_30deg": 0
+      },
+      "B_s30_l0.03/G5": {
+        "n": 100,
+        "median_err_deg": 0.002282023873391381,
+        "p90_err_deg": 0.006498145293636532,
+        "success_5deg": 1.0,
+        "n_over_30deg": 0,
+        "sec_per_photo_mean": 0.9079675720017986,
+        "n_worse_than_compass": 0,
+        "n_compass_ok_but_match_fail": 0,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "A_win90/G5": {
+        "n": 100,
+        "median_err_deg": 0.002197917675303529,
+        "p90_err_deg": 0.006150181852956396,
+        "success_5deg": 0.99,
+        "n_over_30deg": 1,
+        "sec_per_photo_mean": 0.9074325340008363,
+        "n_worse_than_compass": 1,
+        "n_compass_ok_but_match_fail": 1,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "compass_only/G15": {
+        "n": 100,
+        "median_err_deg": 10.36575846181509,
+        "p90_err_deg": 23.779033712921223,
+        "success_5deg": 0.32,
+        "n_over_30deg": 2
+      },
+      "B_s30_l0.03/G15": {
+        "n": 100,
+        "median_err_deg": 0.0024295664235580716,
+        "p90_err_deg": 0.00730802589073961,
+        "success_5deg": 1.0,
+        "n_over_30deg": 0,
+        "sec_per_photo_mean": 0.9117405619990313,
+        "n_worse_than_compass": 0,
+        "n_compass_ok_but_match_fail": 0,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "A_win90/G15": {
+        "n": 100,
+        "median_err_deg": 0.002197917675303529,
+        "p90_err_deg": 0.006150181852916606,
+        "success_5deg": 0.99,
+        "n_over_30deg": 1,
+        "sec_per_photo_mean": 0.91259019699879,
+        "n_worse_than_compass": 1,
+        "n_compass_ok_but_match_fail": 0,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "compass_only/G30": {
+        "n": 100,
+        "median_err_deg": 20.73151692363018,
+        "p90_err_deg": 47.55806742584242,
+        "success_5deg": 0.14,
+        "n_over_30deg": 30
+      },
+      "B_s30_l0.03/G30": {
+        "n": 100,
+        "median_err_deg": 0.0024295664235580716,
+        "p90_err_deg": 0.007763407772037573,
+        "success_5deg": 0.98,
+        "n_over_30deg": 1,
+        "sec_per_photo_mean": 0.9143202309997287,
+        "n_worse_than_compass": 0,
+        "n_compass_ok_but_match_fail": 0,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "A_win90/G30": {
+        "n": 100,
+        "median_err_deg": 0.002197917675289318,
+        "p90_err_deg": 0.006150181852967764,
+        "success_5deg": 0.99,
+        "n_over_30deg": 1,
+        "sec_per_photo_mean": 0.9126592200010782,
+        "n_worse_than_compass": 1,
+        "n_compass_ok_but_match_fail": 0,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "compass_only/O15": {
+        "n": 100,
+        "median_err_deg": 10.883255594061012,
+        "p90_err_deg": 25.791530554215772,
+        "success_5deg": 0.29,
+        "n_over_30deg": 8
+      },
+      "B_s30_l0.03/O15": {
+        "n": 100,
+        "median_err_deg": 0.0023741011121671818,
+        "p90_err_deg": 0.00730802589073961,
+        "success_5deg": 1.0,
+        "n_over_30deg": 0,
+        "sec_per_photo_mean": 0.9135683779997634,
+        "n_worse_than_compass": 0,
+        "n_compass_ok_but_match_fail": 0,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "A_win90/O15": {
+        "n": 100,
+        "median_err_deg": 0.0022162640931924216,
+        "p90_err_deg": 0.00649814529373885,
+        "success_5deg": 0.98,
+        "n_over_30deg": 1,
+        "sec_per_photo_mean": 0.9114373889996205,
+        "n_worse_than_compass": 1,
+        "n_compass_ok_but_match_fail": 0,
+        "n_truth_outside_window": 1,
+        "n_truth_outside_and_fail": 1,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      }
+    },
+    "L2": {
+      "no_compass": {
+        "n": 100,
+        "median_err_deg": 0.04177087055153095,
+        "p90_err_deg": 0.0920789680601445,
+        "success_5deg": 0.99,
+        "n_over_30deg": 1,
+        "sec_per_photo_mean": 0.917681551000569
+      },
+      "compass_only/G5": {
+        "n": 100,
+        "median_err_deg": 3.4552528206050397,
+        "p90_err_deg": 7.926344570973749,
+        "success_5deg": 0.7,
+        "n_over_30deg": 0
+      },
+      "B_s30_l0.03/G5": {
+        "n": 100,
+        "median_err_deg": 0.04177087055153095,
+        "p90_err_deg": 0.0920789680601445,
+        "success_5deg": 1.0,
+        "n_over_30deg": 0,
+        "sec_per_photo_mean": 0.9214867710019462,
+        "n_worse_than_compass": 0,
+        "n_compass_ok_but_match_fail": 0,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "A_win90/G5": {
+        "n": 100,
+        "median_err_deg": 0.04177087055153095,
+        "p90_err_deg": 0.0920789680601445,
+        "success_5deg": 0.99,
+        "n_over_30deg": 1,
+        "sec_per_photo_mean": 0.9243578730023,
+        "n_worse_than_compass": 1,
+        "n_compass_ok_but_match_fail": 1,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "compass_only/G15": {
+        "n": 100,
+        "median_err_deg": 10.36575846181509,
+        "p90_err_deg": 23.779033712921223,
+        "success_5deg": 0.32,
+        "n_over_30deg": 2
+      },
+      "B_s30_l0.03/G15": {
+        "n": 100,
+        "median_err_deg": 0.04289885359904133,
+        "p90_err_deg": 0.09644823106019096,
+        "success_5deg": 1.0,
+        "n_over_30deg": 0,
+        "sec_per_photo_mean": 0.9281849900013185,
+        "n_worse_than_compass": 0,
+        "n_compass_ok_but_match_fail": 0,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "A_win90/G15": {
+        "n": 100,
+        "median_err_deg": 0.04177087055153095,
+        "p90_err_deg": 0.0920789680601445,
+        "success_5deg": 0.99,
+        "n_over_30deg": 1,
+        "sec_per_photo_mean": 0.9285276790012722,
+        "n_worse_than_compass": 1,
+        "n_compass_ok_but_match_fail": 0,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "compass_only/G30": {
+        "n": 100,
+        "median_err_deg": 20.73151692363018,
+        "p90_err_deg": 47.55806742584242,
+        "success_5deg": 0.14,
+        "n_over_30deg": 30
+      },
+      "B_s30_l0.03/G30": {
+        "n": 100,
+        "median_err_deg": 0.04323159020752598,
+        "p90_err_deg": 0.10437617246521429,
+        "success_5deg": 0.99,
+        "n_over_30deg": 1,
+        "sec_per_photo_mean": 0.9330746200020076,
+        "n_worse_than_compass": 0,
+        "n_compass_ok_but_match_fail": 0,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "A_win90/G30": {
+        "n": 100,
+        "median_err_deg": 0.04177087055153095,
+        "p90_err_deg": 0.09207896806013881,
+        "success_5deg": 0.99,
+        "n_over_30deg": 1,
+        "sec_per_photo_mean": 0.9279256360008731,
+        "n_worse_than_compass": 1,
+        "n_compass_ok_but_match_fail": 0,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "compass_only/O15": {
+        "n": 100,
+        "median_err_deg": 10.883255594061012,
+        "p90_err_deg": 25.791530554215772,
+        "success_5deg": 0.29,
+        "n_over_30deg": 8
+      },
+      "B_s30_l0.03/O15": {
+        "n": 100,
+        "median_err_deg": 0.04289885359904133,
+        "p90_err_deg": 0.09644823106019096,
+        "success_5deg": 1.0,
+        "n_over_30deg": 0,
+        "sec_per_photo_mean": 0.9321511379998992,
+        "n_worse_than_compass": 0,
+        "n_compass_ok_but_match_fail": 0,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "A_win90/O15": {
+        "n": 100,
+        "median_err_deg": 0.04177087055153095,
+        "p90_err_deg": 0.09644823106018813,
+        "success_5deg": 0.98,
+        "n_over_30deg": 1,
+        "sec_per_photo_mean": 0.9321387550016516,
+        "n_worse_than_compass": 1,
+        "n_compass_ok_but_match_fail": 0,
+        "n_truth_outside_window": 1,
+        "n_truth_outside_and_fail": 1,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      }
+    },
+    "L3": {
+      "no_compass": {
+        "n": 100,
+        "median_err_deg": 0.9539314950314122,
+        "p90_err_deg": 138.88099515928837,
+        "success_5deg": 0.57,
+        "n_over_30deg": 31,
+        "sec_per_photo_mean": 0.9389373780007009
+      },
+      "compass_only/G5": {
+        "n": 100,
+        "median_err_deg": 3.4552528206050397,
+        "p90_err_deg": 7.926344570973749,
+        "success_5deg": 0.7,
+        "n_over_30deg": 0
+      },
+      "B_s30_l0.03/G5": {
+        "n": 100,
+        "median_err_deg": 0.18869501874573302,
+        "p90_err_deg": 22.294909036729752,
+        "success_5deg": 0.8,
+        "n_over_30deg": 6,
+        "sec_per_photo_mean": 0.93723111600033,
+        "n_worse_than_compass": 24,
+        "n_compass_ok_but_match_fail": 16,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "A_win90/G5": {
+        "n": 100,
+        "median_err_deg": 0.24403131280618595,
+        "p90_err_deg": 51.96476773821146,
+        "success_5deg": 0.67,
+        "n_over_30deg": 19,
+        "sec_per_photo_mean": 0.934634412000596,
+        "n_worse_than_compass": 37,
+        "n_compass_ok_but_match_fail": 24,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "compass_only/G15": {
+        "n": 100,
+        "median_err_deg": 10.36575846181509,
+        "p90_err_deg": 23.779033712921223,
+        "success_5deg": 0.32,
+        "n_over_30deg": 2
+      },
+      "B_s30_l0.03/G15": {
+        "n": 100,
+        "median_err_deg": 0.19206200463187884,
+        "p90_err_deg": 26.037825213183535,
+        "success_5deg": 0.77,
+        "n_over_30deg": 7,
+        "sec_per_photo_mean": 0.9366631210027845,
+        "n_worse_than_compass": 21,
+        "n_compass_ok_but_match_fail": 8,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "A_win90/G15": {
+        "n": 100,
+        "median_err_deg": 0.24403131280618595,
+        "p90_err_deg": 51.96476773821146,
+        "success_5deg": 0.67,
+        "n_over_30deg": 19,
+        "sec_per_photo_mean": 0.936475642999867,
+        "n_worse_than_compass": 32,
+        "n_compass_ok_but_match_fail": 10,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "compass_only/G30": {
+        "n": 100,
+        "median_err_deg": 20.73151692363018,
+        "p90_err_deg": 47.55806742584242,
+        "success_5deg": 0.14,
+        "n_over_30deg": 30
+      },
+      "B_s30_l0.03/G30": {
+        "n": 100,
+        "median_err_deg": 0.19206200463187884,
+        "p90_err_deg": 33.766393416094566,
+        "success_5deg": 0.73,
+        "n_over_30deg": 11,
+        "sec_per_photo_mean": 0.9372421190008754,
+        "n_worse_than_compass": 14,
+        "n_compass_ok_but_match_fail": 5,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "A_win90/G30": {
+        "n": 100,
+        "median_err_deg": 0.23032347434178746,
+        "p90_err_deg": 51.425331303646196,
+        "success_5deg": 0.68,
+        "n_over_30deg": 18,
+        "sec_per_photo_mean": 0.9370002660009777,
+        "n_worse_than_compass": 24,
+        "n_compass_ok_but_match_fail": 6,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "compass_only/O15": {
+        "n": 100,
+        "median_err_deg": 10.883255594061012,
+        "p90_err_deg": 25.791530554215772,
+        "success_5deg": 0.29,
+        "n_over_30deg": 8
+      },
+      "B_s30_l0.03/O15": {
+        "n": 100,
+        "median_err_deg": 0.2073790461669205,
+        "p90_err_deg": 33.61722906889905,
+        "success_5deg": 0.75,
+        "n_over_30deg": 11,
+        "sec_per_photo_mean": 0.9368825680014561,
+        "n_worse_than_compass": 22,
+        "n_compass_ok_but_match_fail": 6,
+        "n_truth_outside_window": 0,
+        "n_truth_outside_and_fail": 0,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      },
+      "A_win90/O15": {
+        "n": 100,
+        "median_err_deg": 0.24403131280618595,
+        "p90_err_deg": 52.712549572798736,
+        "success_5deg": 0.67,
+        "n_over_30deg": 19,
+        "sec_per_photo_mean": 0.9356577870022739,
+        "n_worse_than_compass": 30,
+        "n_compass_ok_but_match_fail": 8,
+        "n_truth_outside_window": 1,
+        "n_truth_outside_and_fail": 1,
+        "n_prior_edge": 0,
+        "n_prior_edge_when_truth_outside": 0
+      }
+    }
+  },
+  "L3_coarse_ratio_diag": {
+    "B_s30_l0.03": {
+      "L3_all_models_n": 400,
+      "coarse_ratio_median_success": 1.0,
+      "coarse_ratio_median_fail": 1.0,
+      "coarse_ratio_median_truth_outside": null,
+      "coarse_ratio_median_truth_inside": 1.0
+    },
+    "A_win90": {
+      "L3_all_models_n": 400,
+      "coarse_ratio_median_success": 1.0,
+      "coarse_ratio_median_fail": 1.0,
+      "coarse_ratio_median_truth_outside": 1.0,
+      "coarse_ratio_median_truth_inside": 1.0
+    }
+  },
+  "timing_sec": {
+    "reference_pano": 0.9322142000019085,
+    "moved_pano_per_sample": 0.9531255839997903,
+    "matching_wall_total_parallel": 97.66026949998923,
+    "note": "match_sec 는 병렬 실행(여러 프로세스) 중 잰 값이라 E001 단일 실행보다 클 수 있음"
+  },
+  "worst_L3_figures": [
+    {
+      "figure": "fail_1.png",
+      "compass_model": "O15",
+      "idx": 73,
+      "err_deg": -168.41091197924442,
+      "compass_err_deg": -10.243192746926354,
+      "truth_in_window": true,
+      "occ_frac": 0.262,
+      "hfov_true": 52.60597907532897
+    },
+    {
+      "figure": "fail_2.png",
+      "compass_model": "O15",
+      "idx": 74,
+      "err_deg": -105.84889451758556,
+      "compass_err_deg": -99.6001430741194,
+      "truth_in_window": true,
+      "occ_frac": 0.074,
+      "hfov_true": 61.928034903229594
+    }
+  ]
+}

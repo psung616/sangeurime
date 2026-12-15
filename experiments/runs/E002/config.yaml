@@ -1,0 +1,64 @@
+# E002 나침반 사전정보 설정 (ml/proto0/run_e002.py 가 씀)
+experiment: E002
+compare_to: E001
+changed: 나침반 사전정보 추가 (그 밖의 가짜 사진, 섭동, 매칭 설정은 E001 과 같음)
+git_commit: bc170c1b221ba10a5d92777aa5e0bbf5670e66db
+git_worktree_dirty_ml_geo: true  # true 면 ml/ 코드가 아직 커밋 전 (메인 세션이 커밋)
+command:
+  - .venv\Scripts\python.exe -m ml.proto0.run_e002 --stage val
+  - .venv\Scripts\python.exe -m ml.proto0.run_e002 --stage report
+observer: "북한산(백운대)"  # OSM 파일에서 이름으로 읽음 (좌표는 적지 않음)
+report_seed: 20261216
+n_report: 100
+val_seed: 7
+n_val: 40
+compass_seed: [<표본 시드>, 2002]  # numpy default_rng, 모든 모형이 같은 기본 난수를 나눠 씀
+compass_models:  # 가정 (실제 폰 나침반 측정 아님)
+  G5: {sigma_deg: 5.0, p_outlier: 0.0, outlier_deg: [45.0, 90.0]}
+  G15: {sigma_deg: 15.0, p_outlier: 0.0, outlier_deg: [45.0, 90.0]}
+  G30: {sigma_deg: 30.0, p_outlier: 0.0, outlier_deg: [45.0, 90.0]}
+  O15: {sigma_deg: 15.0, p_outlier: 0.1, outlier_deg: [45.0, 90.0]}
+success_threshold_deg: 5.0
+big_error_deg: 30.0
+worse_than_compass_margin_deg: 1.0
+val_grid: [{"mode": "window", "window_deg": 20.0}, {"mode": "window", "window_deg": 30.0}, {"mode": "window", "window_deg": 45.0}, {"mode": "window", "window_deg": 60.0}, {"mode": "window", "window_deg": 90.0}, {"mode": "penalty", "pen_scale_deg": 15.0, "pen_lambda": 0.003}, {"mode": "penalty", "pen_scale_deg": 15.0, "pen_lambda": 0.01}, {"mode": "penalty", "pen_scale_deg": 15.0, "pen_lambda": 0.03}, {"mode": "penalty", "pen_scale_deg": 15.0, "pen_lambda": 0.1}, {"mode": "penalty", "pen_scale_deg": 15.0, "pen_lambda": 0.25}, {"mode": "penalty", "pen_scale_deg": 30.0, "pen_lambda": 0.003}, {"mode": "penalty", "pen_scale_deg": 30.0, "pen_lambda": 0.01}, {"mode": "penalty", "pen_scale_deg": 30.0, "pen_lambda": 0.03}, {"mode": "penalty", "pen_scale_deg": 30.0, "pen_lambda": 0.1}, {"mode": "penalty", "pen_scale_deg": 30.0, "pen_lambda": 0.25}, {"mode": "penalty", "pen_scale_deg": 60.0, "pen_lambda": 0.003}, {"mode": "penalty", "pen_scale_deg": 60.0, "pen_lambda": 0.01}, {"mode": "penalty", "pen_scale_deg": 60.0, "pen_lambda": 0.03}, {"mode": "penalty", "pen_scale_deg": 60.0, "pen_lambda": 0.1}, {"mode": "penalty", "pen_scale_deg": 60.0, "pen_lambda": 0.25}]
+val_rule: "L1~L3 x 나침반 모형 4개(12칸)의 5° 성공률 평균이 가장 높은 것. 같으면(0.5%p 안) 30° 넘게 틀린 수 합이 적은 것. A 최선, B 최선도 따로 기록하고 보고 단계에서 둘 다 돌림(주 결과는 전체 최선)"
+chosen_on_val: {"mode": "penalty", "pen_scale_deg": 30.0, "pen_lambda": 0.03}  # 주 결과
+also_reported: [{"mode": "window", "window_deg": 90.0}]  # 다른 방법의 검증 최선 (참고)
+penalty_formula: cost + lam * tau^2 * (1 - exp(-d^2 / (2 s^2))), d = 나침반과의 방위 차
+synth:
+  width: 1000
+  height: 750
+  hfov_min: 50.0
+  hfov_max: 80.0
+  pitch_true_max: 4.0
+  roll_true_max: 2.0
+  err_hfov_rel: 0.05
+  err_roll_deg: 3.0
+  err_pitch_deg: 2.0
+  pos_err_max_m: 100.0
+  height_err_max_m: 20.0
+  noise_white_px: 1.0
+  noise_smooth_px: 2.0
+  noise_smooth_sigma_cols: 20.0
+  occ_frac_max: 0.3
+  occ_height_px: [30.0, 200.0]
+match:
+  hfov_range_rel: 0.06
+  roll_range_deg: 3.6
+  pitch_range_deg: 2.4
+  n_points: 240
+  coarse_hfov_rel: [-0.04, 0.0, 0.04]
+  coarse_roll_deg: [-2.4, 0.0, 2.4]
+  top_k: 6
+  nms_deg: 2.0
+  offset: true
+  tau_deg: 0.5
+  coarse_detrend: true
+  detrend_clip_deg: 1.0
+  refine_iters: 14
+  refine_step0: [0.4, 0.02, 1.0, 0.8]
+timing_sec:
+  reference_pano: 0.932
+  moved_pano_per_sample: 0.953
+  matching_wall_parallel: 97.660
