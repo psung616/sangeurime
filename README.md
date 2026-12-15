@@ -22,6 +22,7 @@
 - `docs/LICENSES.md`: 데이터, 모델, 라이브러리 라이선스 확인표
 - `experiments/README.md`: 실험 기록 규칙과 대기열
 - `docs/specs/M0-13-PROTO0.md`: 시험판 0 명세 (지금 가장 먼저 할 일)
+- 로드맵 화이트보드 (claude.ai, 대표님 계정): https://claude.ai/artifact/7VMJAGJNirxoj2MnQxQxKC
 
 ## 폴더 구조
 ```
