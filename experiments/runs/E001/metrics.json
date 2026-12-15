@@ -1,0 +1,189 @@
+{
+  "experiment": "E001",
+  "note": "합성 하늘선 시험. 실제 사진 정확도가 아님",
+  "n": 100,
+  "report_seed": 20261216,
+  "success_threshold_deg": 5.0,
+  "match_config": {
+    "hfov_range_rel": 0.06,
+    "roll_range_deg": 3.6,
+    "pitch_range_deg": 2.4,
+    "n_points": 240,
+    "coarse_hfov_rel": [
+      -0.04,
+      0.0,
+      0.04
+    ],
+    "coarse_roll_deg": [
+      -2.4,
+      0.0,
+      2.4
+    ],
+    "top_k": 6,
+    "nms_deg": 2.0,
+    "offset": true,
+    "tau_deg": 0.5,
+    "coarse_detrend": true,
+    "detrend_clip_deg": 1.0,
+    "refine_iters": 14,
+    "refine_step0": [
+      0.4,
+      0.02,
+      1.0,
+      0.8
+    ]
+  },
+  "levels": {
+    "L0": {
+      "n": 100,
+      "median_err_deg": 0.00011573807329057217,
+      "p90_err_deg": 0.00035401809958273133,
+      "mean_err_deg": 0.00016365782707765674,
+      "max_err_deg": 0.0007153925943725881,
+      "success_5deg": 1.0,
+      "success_1deg": 1.0,
+      "sec_per_photo_mean": 0.678057676999888,
+      "sec_per_photo_p90": 0.7006449000182329,
+      "median_abs_hfov_err_rel": 0.0,
+      "median_abs_roll_err_deg": 0.0,
+      "median_abs_pitch_err_deg": 0.0
+    },
+    "L1": {
+      "n": 100,
+      "median_err_deg": 0.002197917675303529,
+      "p90_err_deg": 0.0061501818529308165,
+      "mean_err_deg": 0.48378830781563975,
+      "max_err_deg": 46.577681706543444,
+      "success_5deg": 0.99,
+      "success_1deg": 0.99,
+      "sec_per_photo_mean": 0.6530810919971555,
+      "sec_per_photo_p90": 0.6875618099962594,
+      "median_abs_hfov_err_rel": 0.00010243433627576959,
+      "median_abs_roll_err_deg": 0.006004107188846142,
+      "median_abs_pitch_err_deg": 0.004429259785040829
+    },
+    "L2": {
+      "n": 100,
+      "median_err_deg": 0.04177087055153095,
+      "p90_err_deg": 0.0920789680601445,
+      "mean_err_deg": 0.47934834643355,
+      "max_err_deg": 42.70268170654356,
+      "success_5deg": 0.99,
+      "success_1deg": 0.99,
+      "sec_per_photo_mean": 0.6539544289995683,
+      "sec_per_photo_p90": 0.6754467699880479,
+      "median_abs_hfov_err_rel": 0.0009864631428026516,
+      "median_abs_roll_err_deg": 0.006182737407268046,
+      "median_abs_pitch_err_deg": 0.013159083174449915
+    },
+    "L3": {
+      "n": 100,
+      "median_err_deg": 0.9539314950314122,
+      "p90_err_deg": 138.88099515928837,
+      "mean_err_deg": 34.09609057997976,
+      "max_err_deg": 177.71682933965212,
+      "success_5deg": 0.57,
+      "success_1deg": 0.5,
+      "sec_per_photo_mean": 0.6512294329993893,
+      "sec_per_photo_p90": 0.6739214199827984,
+      "median_abs_hfov_err_rel": 0.01970461102490545,
+      "median_abs_roll_err_deg": 0.13862727364514438,
+      "median_abs_pitch_err_deg": 0.615590973320175
+    },
+    "L3m": {
+      "n": 100,
+      "median_err_deg": 0.4834223452802462,
+      "p90_err_deg": 134.6781995810846,
+      "mean_err_deg": 31.298799171741187,
+      "max_err_deg": 167.12645531327712,
+      "success_5deg": 0.62,
+      "success_1deg": 0.52,
+      "sec_per_photo_mean": 0.6532065570011036,
+      "sec_per_photo_p90": 0.6761527800001204,
+      "median_abs_hfov_err_rel": 0.015017354742476452,
+      "median_abs_roll_err_deg": 0.12994626760036576,
+      "median_abs_pitch_err_deg": 0.5848522062463056,
+      "note": "L3 와 같은 사진, 가림 구간을 마스크로 알려 줌 (참고용)"
+    }
+  },
+  "git_commit": "fa90191829f2057f7850eb37f7ad6ba839b066d8",
+  "git_worktree_dirty_ml_geo": true,
+  "timing_sec": {
+    "reference_pano": 0.957049199991161,
+    "moved_pano_per_sample": 0.9959729390000576,
+    "matching_all_levels_total": 376.8172273999953
+  },
+  "worst_L3": [
+    {
+      "rank": 1,
+      "idx": 8,
+      "err_deg": 177.71682933965212,
+      "hfov_true": 72.67382111176968,
+      "occ_frac": 0.184,
+      "pos_dist_m": 49.9409452778432,
+      "dh_m": 0.96161033110441,
+      "cost_true": 0.07333410175910018,
+      "cost_est": 0.07277544850175016,
+      "auto_reason": "정답 자세 비용(0.073) ≈ 찾은 자세(0.073): 하늘선이 평평해 두 방향을 가를 정보가 잡음 수준 (모호)",
+      "figure": "fail_1.png"
+    },
+    {
+      "rank": 2,
+      "idx": 23,
+      "err_deg": 169.07023377478623,
+      "hfov_true": 67.51933582087642,
+      "occ_frac": 0.235,
+      "pos_dist_m": 49.049511677877966,
+      "dh_m": -18.84416186995081,
+      "cost_true": 0.08340896940298806,
+      "cost_est": 0.07253389160874196,
+      "auto_reason": "정답 자세 비용(0.083) > 찾은 자세(0.073): 잡음/가림/위치 오차로 사진 하늘선이 다른 방향과 더 닮음 (정보 부족)",
+      "figure": "fail_2.png"
+    },
+    {
+      "rank": 3,
+      "idx": 73,
+      "err_deg": -168.41091197924442,
+      "hfov_true": 52.60597907532897,
+      "occ_frac": 0.262,
+      "pos_dist_m": 95.81266266003345,
+      "dh_m": 8.378590036515984,
+      "cost_true": 0.07900159168269187,
+      "cost_est": 0.0806953383171258,
+      "auto_reason": "정답 자세 비용(0.079) ≈ 찾은 자세(0.081): 하늘선이 평평해 두 방향을 가를 정보가 잡음 수준 (모호)",
+      "figure": "fail_3.png"
+    }
+  ],
+  "failure_diagnosis": {
+    "L0": {
+      "n_fail": 0,
+      "n_costlier": 0,
+      "n_tie": 0,
+      "n_search": 0
+    },
+    "L1": {
+      "n_fail": 1,
+      "n_costlier": 0,
+      "n_tie": 0,
+      "n_search": 1
+    },
+    "L2": {
+      "n_fail": 1,
+      "n_costlier": 0,
+      "n_tie": 0,
+      "n_search": 1
+    },
+    "L3": {
+      "n_fail": 43,
+      "n_costlier": 32,
+      "n_tie": 11,
+      "n_search": 0
+    },
+    "L3m": {
+      "n_fail": 38,
+      "n_costlier": 37,
+      "n_tie": 1,
+      "n_search": 0
+    }
+  }
+}

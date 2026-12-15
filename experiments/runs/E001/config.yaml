@@ -1,0 +1,53 @@
+# E001 합성 방향 추정 설정 (ml/proto0/run_e001.py 가 씀)
+experiment: E001
+git_commit: fa90191829f2057f7850eb37f7ad6ba839b066d8
+git_worktree_dirty_ml_geo: true  # true 면 ml/ 코드가 아직 커밋 전 (메인 세션이 커밋)
+command:
+  - .venv\Scripts\python.exe -m ml.proto0.run_e001 --stage val
+  - .venv\Scripts\python.exe -m ml.proto0.run_e001 --stage report
+observer: "북한산(백운대)"  # OSM 파일에서 이름으로 읽음 (좌표는 적지 않음)
+observer_ground: osm_ele  # DEM 이 꼭대기를 41m 낮게 잡아서 (renderer_notes.md)
+reference_skyline: 정위치, 지면 OSM 높이 + 1.6m, 방위 0.1° 간격, 반경 60km, k=0.13
+report_seed: 20261216
+n_report: 100
+val_seed: 7
+n_val: 40
+success_threshold_deg: 5.0
+l3_occlusion_mask_in_main: false  # 주 결과는 가림 구간을 모름 (마스크 없음). 참고용 L3m 은 마스크 사용
+synth:
+  width: 1000
+  height: 750
+  hfov_min: 50.0
+  hfov_max: 80.0
+  pitch_true_max: 4.0
+  roll_true_max: 2.0
+  err_hfov_rel: 0.05
+  err_roll_deg: 3.0
+  err_pitch_deg: 2.0
+  pos_err_max_m: 100.0
+  height_err_max_m: 20.0
+  noise_white_px: 1.0
+  noise_smooth_px: 2.0
+  noise_smooth_sigma_cols: 20.0
+  occ_frac_max: 0.3
+  occ_height_px: [30.0, 200.0]
+match:
+  hfov_range_rel: 0.06
+  roll_range_deg: 3.6
+  pitch_range_deg: 2.4
+  n_points: 240
+  coarse_hfov_rel: [-0.04, 0.0, 0.04]
+  coarse_roll_deg: [-2.4, 0.0, 2.4]
+  top_k: 6
+  nms_deg: 2.0
+  offset: true
+  tau_deg: 0.5
+  coarse_detrend: true
+  detrend_clip_deg: 1.0
+  refine_iters: 14
+  refine_step0: [0.4, 0.02, 1.0, 0.8]
+chosen_on_val: {"offset": true, "tau_deg": 0.5}  # val_selection.json
+timing_sec:
+  reference_pano: 0.957
+  moved_pano_per_sample: 0.996
+  matching_total: 376.817

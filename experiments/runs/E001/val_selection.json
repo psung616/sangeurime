@@ -1,0 +1,241 @@
+{
+  "val_seed": 7,
+  "n_val": 40,
+  "levels": [
+    "L1",
+    "L2",
+    "L3"
+  ],
+  "rule": "L1~L3 의 5° 성공률 평균이 가장 높은 것, 같으면 오차 중앙값 평균이 작은 것",
+  "render_sec_per_moved_pano": 0.9628384650000953,
+  "results": [
+    {
+      "config": {
+        "offset": true,
+        "tau_deg": 0.2
+      },
+      "score_mean_success5": 0.8166666666666668,
+      "mean_median_err": 3.65806528885156,
+      "per_level": {
+        "L1": {
+          "median_err_deg": 0.003485262687092927,
+          "p90_err_deg": 0.01858334746012817,
+          "success_5deg": 0.975,
+          "sec_per_photo_mean": 0.6638728750040173
+        },
+        "L2": {
+          "median_err_deg": 0.06787495885350836,
+          "p90_err_deg": 0.09523757728615295,
+          "success_5deg": 0.975,
+          "sec_per_photo_mean": 0.6660052600011113
+        },
+        "L3": {
+          "median_err_deg": 10.902835645014079,
+          "p90_err_deg": 144.51802730921585,
+          "success_5deg": 0.5,
+          "sec_per_photo_mean": 0.6677781074991799
+        }
+      }
+    },
+    {
+      "config": {
+        "offset": true,
+        "tau_deg": 0.5
+      },
+      "score_mean_success5": 0.8666666666666667,
+      "mean_median_err": 0.21089340592332442,
+      "per_level": {
+        "L1": {
+          "median_err_deg": 0.0012409673218769512,
+          "p90_err_deg": 0.012557861414478568,
+          "success_5deg": 1.0,
+          "sec_per_photo_mean": 0.6562879525008611
+        },
+        "L2": {
+          "median_err_deg": 0.06474995885355384,
+          "p90_err_deg": 0.0975001218841129,
+          "success_5deg": 1.0,
+          "sec_per_photo_mean": 0.6591431199994986
+        },
+        "L3": {
+          "median_err_deg": 0.5666892915945425,
+          "p90_err_deg": 122.8777874291671,
+          "success_5deg": 0.6,
+          "sec_per_photo_mean": 0.6752299699975992
+        }
+      }
+    },
+    {
+      "config": {
+        "offset": true,
+        "tau_deg": 1.0
+      },
+      "score_mean_success5": 0.8250000000000001,
+      "mean_median_err": 4.538950815108815,
+      "per_level": {
+        "L1": {
+          "median_err_deg": 0.0010437779700396277,
+          "p90_err_deg": 0.005233140570544493,
+          "success_5deg": 1.0,
+          "sec_per_photo_mean": 0.6588752325013048
+        },
+        "L2": {
+          "median_err_deg": 0.06085961380465221,
+          "p90_err_deg": 0.09434121952409953,
+          "success_5deg": 1.0,
+          "sec_per_photo_mean": 0.6522189800001797
+        },
+        "L3": {
+          "median_err_deg": 13.554949053551752,
+          "p90_err_deg": 161.6018942225712,
+          "success_5deg": 0.475,
+          "sec_per_photo_mean": 0.6591544625036476
+        }
+      }
+    },
+    {
+      "config": {
+        "offset": true,
+        "tau_deg": 5.0
+      },
+      "score_mean_success5": 0.7083333333333334,
+      "mean_median_err": 26.275757566810707,
+      "per_level": {
+        "L1": {
+          "median_err_deg": 0.0010437779700396277,
+          "p90_err_deg": 0.005233140570544493,
+          "success_5deg": 1.0,
+          "sec_per_photo_mean": 0.664472360000218
+        },
+        "L2": {
+          "median_err_deg": 0.06085961380465221,
+          "p90_err_deg": 0.09434121952409953,
+          "success_5deg": 1.0,
+          "sec_per_photo_mean": 0.6637718700018013
+        },
+        "L3": {
+          "median_err_deg": 78.76536930865743,
+          "p90_err_deg": 151.472558878625,
+          "success_5deg": 0.125,
+          "sec_per_photo_mean": 0.6549988550003036
+        }
+      }
+    },
+    {
+      "config": {
+        "offset": false,
+        "tau_deg": 0.2
+      },
+      "score_mean_success5": 0.7000000000000001,
+      "mean_median_err": 19.23256640155424,
+      "per_level": {
+        "L1": {
+          "median_err_deg": 0.4220327065023639,
+          "p90_err_deg": 46.440968004801164,
+          "success_5deg": 0.825,
+          "sec_per_photo_mean": 0.5441892099974212
+        },
+        "L2": {
+          "median_err_deg": 0.4733291544287681,
+          "p90_err_deg": 6.008265754992365,
+          "success_5deg": 0.9,
+          "sec_per_photo_mean": 0.5523085549990355
+        },
+        "L3": {
+          "median_err_deg": 56.80233734373159,
+          "p90_err_deg": 160.9534367495152,
+          "success_5deg": 0.375,
+          "sec_per_photo_mean": 0.5535789075009234
+        }
+      }
+    },
+    {
+      "config": {
+        "offset": false,
+        "tau_deg": 0.5
+      },
+      "score_mean_success5": 0.7166666666666667,
+      "mean_median_err": 14.543114848926763,
+      "per_level": {
+        "L1": {
+          "median_err_deg": 0.36025818930272635,
+          "p90_err_deg": 60.217238748170516,
+          "success_5deg": 0.875,
+          "sec_per_photo_mean": 0.5418322399971658
+        },
+        "L2": {
+          "median_err_deg": 0.17719699650638177,
+          "p90_err_deg": 60.2647387481705,
+          "success_5deg": 0.875,
+          "sec_per_photo_mean": 0.5317319275010959
+        },
+        "L3": {
+          "median_err_deg": 43.09188936097118,
+          "p90_err_deg": 149.30914315830063,
+          "success_5deg": 0.4,
+          "sec_per_photo_mean": 0.5536771749990294
+        }
+      }
+    },
+    {
+      "config": {
+        "offset": false,
+        "tau_deg": 1.0
+      },
+      "score_mean_success5": 0.7166666666666667,
+      "mean_median_err": 16.445301178230817,
+      "per_level": {
+        "L1": {
+          "median_err_deg": 0.2797888072641683,
+          "p90_err_deg": 60.218488748170515,
+          "success_5deg": 0.875,
+          "sec_per_photo_mean": 0.5452082674994017
+        },
+        "L2": {
+          "median_err_deg": 0.17719699650638177,
+          "p90_err_deg": 60.22223874817052,
+          "success_5deg": 0.875,
+          "sec_per_photo_mean": 0.5385521724972933
+        },
+        "L3": {
+          "median_err_deg": 48.8789177309219,
+          "p90_err_deg": 164.8468732440222,
+          "success_5deg": 0.4,
+          "sec_per_photo_mean": 0.5416027200015379
+        }
+      }
+    },
+    {
+      "config": {
+        "offset": false,
+        "tau_deg": 5.0
+      },
+      "score_mean_success5": 0.6166666666666667,
+      "mean_median_err": 26.301621153479587,
+      "per_level": {
+        "L1": {
+          "median_err_deg": 0.2797888072641683,
+          "p90_err_deg": 60.218488748170515,
+          "success_5deg": 0.875,
+          "sec_per_photo_mean": 0.5334871425002348
+        },
+        "L2": {
+          "median_err_deg": 0.17719699650638177,
+          "p90_err_deg": 60.22223874817052,
+          "success_5deg": 0.875,
+          "sec_per_photo_mean": 0.5432090374997642
+        },
+        "L3": {
+          "median_err_deg": 78.44787765666821,
+          "p90_err_deg": 151.55880887862492,
+          "success_5deg": 0.1,
+          "sec_per_photo_mean": 0.5523689049994573
+        }
+      }
+    }
+  ],
+  "chosen": {
+    "offset": true,
+    "tau_deg": 0.5
+  }
+}
