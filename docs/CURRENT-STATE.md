@@ -18,7 +18,7 @@
 - 수집 웹페이지: 아직 없음 (M0-6)
 - Claude 플랜: Pro
 - 노트북 저장소 위치: `C:\Users\psung\Documents\sangeurime\sangeurime` (바깥 폴더 안에 한 번 더 clone됨. 작업은 안쪽 폴더에서)
-- 작업 방식: 노트북에서 Claude Code Remote Control로 실행, 폰이나 노트북에서 지시
+- 작업 방식: **2026-12-15부터 노트북의 Claude Code Remote Control 세션에서만 진행.** 폰이나 노트북에서 지시. Claude Office 연결(M0-12)은 그 뒤
 
 ## 3. 데이터
 - 실제 사진: 0장 (수집 시작 전)
