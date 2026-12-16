@@ -4,7 +4,7 @@ import numpy as np
 
 from ml.proto0.skyline_match import (Camera, CompassPrior, MatchConfig, RidgeInput, angle_diff, cost_at,
                                      match_skyline, render_photo_skyline, ridge_distance_map,
-                                     truth_in_prior_window)
+                                     ridge_inlier_ratio, truth_in_prior_window)
 
 
 def synth_ref(seed=0, n=3600):
@@ -98,3 +98,38 @@ def test_ridges_resolve_ambiguous_skyline():
     r0 = match_skyline(y, valid, 800, 600, hfov, pitch, roll, az, el, cfg)
     r1 = match_skyline(y, valid, 800, 600, hfov, pitch, roll, az, el, cfg, ridge=empty)
     assert r0.yaw_deg == r1.yaw_deg and r0.cost == r1.cost
+
+
+def test_ridge_confidence_gate():
+    """E004: 진짜 능선이면 일치 비율이 높아 능선 결과를 쓰고, 가짜 능선(무작위 점)뿐이면 비율이 낮아 하늘선만 결과로 돌아감."""
+    from ml.proto0.run_e004 import gated_err
+    n = 3600
+    az = np.arange(n) * 0.1
+    el = -0.5 + 0.3 * np.sin(np.radians(2 * az)) + 0.15 * np.sin(np.radians(6 * az) + 1.0)
+    m = (az >= 40) & (az <= 140)
+    r_az, r_el = az[m], -3.5 + 0.6 * np.sin(np.radians(5 * az[m]))
+    rmap = ridge_distance_map(r_az, r_el, 0.1, n, 3.0, -30.0, 0.02, 1.0)
+    yaw, hfov, pitch, roll = 90.0, 60.0, 0.5, -0.3
+    cam = Camera(800, 600, hfov, yaw, pitch, roll)
+    y, valid = render_photo_skyline(cam, az, el)
+    cfg = MatchConfig()
+    x_r, y_r = cam.dir_to_pixel(r_az, r_el)
+    ok = np.isfinite(x_r) & (x_r >= 0) & (x_r < 800) & (y_r >= 0) & (y_r < 600)
+    good = RidgeInput(x_r[ok], y_r[ok], rmap, weight=1.0, tau_deg=0.3, in_refine=False)
+    res = match_skyline(y, valid, 800, 600, hfov, pitch, roll, az, el, cfg, ridge=good)
+    q_good = ridge_inlier_ratio(y, valid, 800, 600, res.yaw_deg, res.hfov_deg, res.pitch_deg, res.roll_deg,
+                                az, el, cfg, good)
+    rng = np.random.default_rng(5)
+    fake = RidgeInput(rng.uniform(0, 800, 200), rng.uniform(450, 600, 200), rmap, weight=1.0, tau_deg=0.3,
+                      in_refine=False)
+    res_f = match_skyline(y, valid, 800, 600, hfov, pitch, roll, az, el, cfg, ridge=fake)
+    q_fake = ridge_inlier_ratio(y, valid, 800, 600, res_f.yaw_deg, res_f.hfov_deg, res_f.pitch_deg, res_f.roll_deg,
+                                az, el, cfg, fake)
+    assert q_good > 0.9 and q_fake < 0.2, (q_good, q_fake)
+    thr = 0.3
+    e, use = gated_err(dict(ratio=q_good, err_ridge=0.1, err_sky=180.0), thr)
+    assert use and e == 0.1
+    e, use = gated_err(dict(ratio=q_fake, err_ridge=150.0, err_sky=2.0), thr)
+    assert not use and e == 2.0
+    assert ridge_inlier_ratio(y, valid, 800, 600, yaw, hfov, pitch, roll, az, el, cfg,
+                              RidgeInput(np.zeros(0), np.zeros(0), rmap)) == 0.0

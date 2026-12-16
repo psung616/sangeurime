@@ -1,0 +1,59 @@
+# E004 능선 신뢰도 문턱 설정 (ml/proto0/run_e004.py 가 씀). 설계: plan.md
+experiment: E004
+compare_to: E003 (주 결과 나침반 없음, 참고 나침반 G15 + 능선)
+changed: 능선 신뢰도 문턱 하나 (일치 비율 >= 문턱이면 E003 결과, 아니면 하늘선만 결과). 높이 보정 제한 없음
+git_commit: 9576848c16d18d7b9aed21f1e78fab647b4e84af
+git_worktree_dirty_ml_geo: true  # true 면 ml/ 코드가 아직 커밋 전 (메인 세션이 커밋)
+command:
+  - .venv\Scripts\python.exe -m ml.proto0.run_e004 --stage val
+  - .venv\Scripts\python.exe -m ml.proto0.run_e004 --stage report
+observer: "북한산(백운대)"  # OSM 파일에서 이름으로 읽음 (좌표는 적지 않음)
+report_seed: 20261216
+n_report: 100
+val_seed: 7
+n_val: 40
+signal: ridge_inlier_ratio  # 찾은 자세에서 사진 능선 점 중 기준 능선과 0.3°(tau) 안인 비율
+thresholds_tried: [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6]
+val_rule: "문턱 12개(0.05~0.60) 중 연무 강에서 하늘선만 대비 새로 망가지는 사진(5° 안 -> 5° 밖) 2장 이하인 것. 그 안에서 연무 보통 5° 이내 성공률 최고, 1장 차 이내면 연무 보통 30° 넘게 틀린 수가 적은 것, 그래도 같으면 작은 문턱(능선을 더 많이 씀). 나침반 없이 고름. 합격 문턱이 없으면 멈춤"
+chosen_threshold_on_val: 0.2
+ridge_spec_from_E003: {"ratio_min": 1.5, "dmin_m": 2000.0, "weight": 1.0, "tau_deg": 0.3, "in_refine": false}
+compass_B_from_E002: {"mode": "penalty", "pen_scale_deg": 30.0, "pen_lambda": 0.03}
+main_haze: mid
+success_criteria_main: 연무 강 망가짐(하늘선만 대비) <= 3, 연무 보통 5° 이내 >= 80%, L0~L2 >= 99%
+reference_criteria: G15 연무 강 30° 넘게 틀림 <= 7, G15 연무 보통 >= 85% (판정에 안 넣음)
+synth:
+  width: 1000
+  height: 750
+  hfov_min: 50.0
+  hfov_max: 80.0
+  pitch_true_max: 4.0
+  roll_true_max: 2.0
+  err_hfov_rel: 0.05
+  err_roll_deg: 3.0
+  err_pitch_deg: 2.0
+  pos_err_max_m: 100.0
+  height_err_max_m: 20.0
+  noise_white_px: 1.0
+  noise_smooth_px: 2.0
+  noise_smooth_sigma_cols: 20.0
+  occ_frac_max: 0.3
+  occ_height_px: [30.0, 200.0]
+match:
+  hfov_range_rel: 0.06
+  roll_range_deg: 3.6
+  pitch_range_deg: 2.4
+  n_points: 240
+  coarse_hfov_rel: [-0.04, 0.0, 0.04]
+  coarse_roll_deg: [-2.4, 0.0, 2.4]
+  top_k: 6
+  nms_deg: 2.0
+  offset: true
+  tau_deg: 0.5
+  coarse_detrend: true
+  detrend_clip_deg: 1.0
+  refine_iters: 14
+  refine_step0: [0.4, 0.02, 1.0, 0.8]
+timing_sec:
+  reference_pano_keep_grid: 1.002
+  moved_pano_keep_grid_per_sample: 1.192
+  matching_wall_parallel: 184.519

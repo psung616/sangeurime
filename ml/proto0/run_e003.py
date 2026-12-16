@@ -304,7 +304,7 @@ def check_repro(rows):
                     tolerance_deg=2e-4)
 
 
-def fail_figure(path, title, row, extra, ref_az, ref_el, ref_sel, sc):
+def fail_figure(path, title, row, extra, ref_az, ref_el, ref_sel, sc, found_label="찾은 방위 (E003)"):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -319,7 +319,7 @@ def fail_figure(path, title, row, extra, ref_az, ref_el, ref_sel, sc):
     ax0.plot(ref_az, extra["co_sky"], color="0.55", lw=0.8, label="1단계 비용: 하늘선만 (E001)")
     ax0.plot(ref_az, extra["co_ridge"], color="tab:blue", lw=0.8, label="1단계 비용: 하늘선 + 능선 (E003)")
     ax0.axvline(row["yaw_true"], color="tab:green", ls="--", lw=1.2, label="정답 방위")
-    ax0.axvline(row["yaw_est"], color="tab:red", ls=":", lw=1.4, label="찾은 방위 (E003)")
+    ax0.axvline(row["yaw_est"], color="tab:red", ls=":", lw=1.4, label=found_label)
     ax0.set_xlim(0, 360)
     ax0.set_xticks(range(0, 361, 30))
     ax0.set_xlabel("방위 (도, 0=북)", fontproperties=fp)

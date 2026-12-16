@@ -18,6 +18,8 @@
   비용에 w * sum(min(D^2, tau_r^2)) / N_하늘선 을 더합니다. D = 가장 가까운 기준 능선까지 각거리(도).
   능선 점의 높이 보정은 하늘선 잔차에서 구한 값(중앙값, 1단계는 기울기까지)을 그대로 씁니다.
   ridge=None 이면 E001, E002 와 똑같이 동작합니다 (계산 경로가 그대로).
+- 능선 신뢰도(E004, ridge_inlier_ratio): 찾은 자세에서 사진 능선 점 중 기준 능선과 tol 안으로 겹치는 비율.
+  정답 없이 계산되는 값이라 앱에서 "이 사진의 능선을 믿을지" 문턱으로 씁니다. 매칭 자체는 바꾸지 않습니다.
 """
 
 from __future__ import annotations
@@ -497,3 +499,19 @@ def cost_at(y_photo, valid, width, height, yaw, hfov, pitch, roll, ref_az, ref_e
 def angle_diff(a, b):
     """방위 차 (-180, 180]."""
     return (np.asarray(a, dtype=np.float64) - np.asarray(b, dtype=np.float64) + 180.0) % 360.0 - 180.0
+
+
+def ridge_inlier_ratio(y_photo, valid, width, height, yaw, hfov, pitch, roll, ref_az, ref_el, cfg: MatchConfig,
+                       ridge: RidgeInput, tol_deg: float | None = None) -> float:
+    """찾은 자세에서 사진 능선 점(매칭에 쓴 것과 같은 최대 max_points 개) 중 가장 가까운 기준 능선이 tol_deg
+    (기본 ridge.tau_deg) 안인 점의 비율 (E004). 높이 보정은 매칭과 같이 하늘선 잔차 중앙값. 능선 점이 없으면 0."""
+    if ridge is None or ridge.x.size == 0:
+        return 0.0
+    tol = ridge.tau_deg if tol_deg is None else tol_deg
+    cols = _pick_cols(valid, cfg.n_points)
+    az_rel, el = pixels_to_dirs(cols + 0.5, y_photo[cols], width, height, hfov, yaw, pitch, roll)
+    _, off, _, _ = _residual_cost_shift(el[0], periodic_interp(az_rel[0], ref_az, ref_el), cfg)
+    rx, ry = ridge.picked()
+    azr, elr = pixels_to_dirs(rx, ry, width, height, hfov, yaw, pitch, roll)
+    d = ridge.rmap.lookup(azr[0], elr[0] - off[0])
+    return float(np.mean(d <= tol))
