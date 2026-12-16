@@ -17,7 +17,7 @@
 | M0-9 | 실험 도구 초안: `night_status.py`, `launch.ps1` (안전장치 5개 포함), 평가셋 겹침 검사 함수 | nadia (도구), theo (겹침 검사) | 가짜 학습 스크립트로 시작, 거부, 시간 초과가 시험됨 (`pytest`) | |
 | M0-10 | 데이터 규칙 확정: 산 단위 분리 방법, 평가셋 해시 목록 형식, 라벨 파일 형식(봉우리 이름, 화면 좌표, 정렬 값) | theo | `eval/README.md`, `pipeline/README.md` | |
 | M0-11 | DEM 샘플 계획: 시험할 산 1곳(대표님이 고름), 필요한 타일 범위와 크기, 렌더러 방식 비교(CPU numba / GPU) | theo | 계획서와 예상 크기 | 👤 산 선택, 내려받기 승인 |
-| M0-13 | **시험판 0 (E001)** ✅ 2026-12-16 완료 (결과 `experiments/runs/E001/summary.md`): 사진 없이 공개 DEM과 OSM 봉우리로 백운대 360° 이름표 파노라마 + 합성 방향 추정 기준선. 명세: `docs/specs/M0-13-PROTO0.md` | henry → 메인 → theo → nadia | 명세 5절 완료 조건 | 👤 E001 승인, 패키지 설치·데이터 내려받기 승인 |
+| M0-13 | **시험판 0 (E001)** ✅ 2026-12-16 완료 (결과 `experiments/runs/E001/summary.md`). 후속 E002 나침반(완료), E003 겹친 능선(완료), E004 능선 신뢰도 문턱(실패)까지 하고 2026-12-16 대표님 결정으로 마무리: 사진 없이 공개 DEM과 OSM 봉우리로 백운대 360° 이름표 파노라마 + 합성 방향 추정 기준선. 명세: `docs/specs/M0-13-PROTO0.md` | henry → 메인 → theo → nadia | 명세 5절 완료 조건 | 👤 E001 승인, 패키지 설치·데이터 내려받기 승인 |
 | M0-12 | Office 연결 준비: Office의 Rachel에게 작업 폴더 변경 지시 (`docs/OFFICE-INTEGRATION.md` 1번 지시문) | 👤 대표님 → Office | Office PR 생성 | 👤 PR 확인 후 합치기 |
 
 ## 대표님이 이번 주에 하실 일 요약
