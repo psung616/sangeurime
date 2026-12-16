@@ -14,6 +14,10 @@
 - 2단계(세밀): 후보마다 (yaw, hfov, roll, pitch) 4차원 패턴 탐색(이웃 3^4, 나아지지 않으면 간격 절반), 가장 비용이 낮은 것을 답으로.
 - 나침반 사전정보(E002, CompassPrior): 창(A, 나침반 ± 창 안만) 또는 벌점(B, 전 방향 + 유계 벌점). 없으면 E001 과 똑같이 동작.
   1단계(coarse_stage)는 사전정보와 무관해 여러 설정을 비교할 때 재사용합니다.
+- 능선 신호(E003, RidgeInput): 하늘선 아래 겹친 능선(가림 경계) 점들을 기준 능선 거리 지도(RidgeMap)에 대어
+  비용에 w * sum(min(D^2, tau_r^2)) / N_하늘선 을 더합니다. D = 가장 가까운 기준 능선까지 각거리(도).
+  능선 점의 높이 보정은 하늘선 잔차에서 구한 값(중앙값, 1단계는 기울기까지)을 그대로 씁니다.
+  ridge=None 이면 E001, E002 와 똑같이 동작합니다 (계산 경로가 그대로).
 """
 
 from __future__ import annotations
@@ -188,6 +192,104 @@ def _residual_cost(el_photo, el_ref, cfg: MatchConfig, detrend_x=None):
     return np.mean(np.minimum(r * r, cfg.tau_deg ** 2), axis=-1)
 
 
+def _residual_cost_shift(el_photo, el_ref, cfg: MatchConfig, detrend_x=None):
+    """_residual_cost 와 같은 비용 + 사진 쪽에 적용한 높이 보정(능선 점에 같은 보정을 주기 위해).
+
+    반환 (cost (...), off (..., 1), slope (..., 1), xbar). 보정된 올려본 각 = el - off - slope * (x - xbar).
+    """
+    r = el_photo - el_ref
+    off = np.zeros(r.shape[:-1] + (1,))
+    slope_t = np.zeros_like(off)
+    xbar = 0.0
+    if detrend_x is not None:
+        xbar = float(detrend_x.mean())
+        xc = detrend_x - xbar
+        sxx = (xc * xc).sum()
+        m = np.median(r, axis=-1, keepdims=True)
+        r = r - m
+        off = off + m
+        for _ in range(2):
+            rc = np.clip(r, -cfg.detrend_clip_deg, cfg.detrend_clip_deg)
+            a = rc.mean(axis=-1, keepdims=True)
+            slope = (rc * xc).sum(axis=-1, keepdims=True) / sxx
+            r = r - a - slope * xc
+            off = off + a
+            slope_t = slope_t + slope
+    if cfg.offset:
+        m = np.median(r, axis=-1, keepdims=True)
+        r = r - m
+        off = off + m
+    return np.mean(np.minimum(r * r, cfg.tau_deg ** 2), axis=-1), off, slope_t, xbar
+
+
+@dataclass
+class RidgeMap:
+    """기준 능선 거리 지도 (E003). dist[i, j] = 방위 i*az_step, 올려본 각 el_top - j*el_step 에서
+    가장 가까운 기준 능선 점까지의 각거리(도, clip_deg 에서 자름). 범위 밖은 clip_deg."""
+    dist: np.ndarray
+    az_step: float
+    el_top: float
+    el_step: float
+    clip_deg: float
+
+    def lookup_idx(self, ia, el):
+        """ia: 방위 칸 번호(정수, 주기), el: 올려본 각. 같은 모양 반환."""
+        n_az, n_el = self.dist.shape
+        ia, el = np.broadcast_arrays(np.asarray(ia), np.asarray(el, dtype=np.float64))
+        j = np.rint((self.el_top - el) / self.el_step).astype(np.int64)
+        ok = (j >= 0) & (j < n_el)
+        out = np.full(el.shape, self.clip_deg, dtype=np.float64)
+        out[ok] = self.dist[np.mod(ia[ok], n_az), j[ok]]
+        return out
+
+    def lookup(self, az, el):
+        ia = np.rint(np.mod(az, 360.0) / self.az_step).astype(np.int64)
+        return self.lookup_idx(ia, el)
+
+
+def ridge_distance_map(az, el, az_step, n_az, el_top, el_bottom, el_step, clip_deg) -> RidgeMap:
+    """기준 능선 점 (az, el) 들로 거리 지도를 만듭니다 (scipy EDT, 방위는 주기로 이어 붙임)."""
+    from scipy.ndimage import distance_transform_edt
+    n_el = int(round((el_top - el_bottom) / el_step)) + 1
+    grid = np.ones((n_az, n_el), dtype=bool)  # True = 능선 아님
+    ia = np.rint(np.mod(az, 360.0) / az_step).astype(np.int64) % n_az
+    j = np.rint((el_top - np.asarray(el)) / el_step).astype(np.int64)
+    ok = (j >= 0) & (j < n_el)
+    grid[ia[ok], j[ok]] = False
+    pad = int(math.ceil(clip_deg / az_step)) + 2
+    g = np.concatenate([grid[-pad:], grid, grid[:pad]], axis=0)
+    if g.all():
+        d = np.full(g.shape, clip_deg)
+    else:
+        d = distance_transform_edt(g, sampling=(az_step, el_step))
+    d = np.minimum(d[pad:pad + n_az], clip_deg).astype(np.float32)
+    return RidgeMap(dist=d, az_step=az_step, el_top=el_top, el_step=el_step, clip_deg=clip_deg)
+
+
+@dataclass
+class RidgeInput:
+    """사진 능선 점 (x, y 화소)과 기준 거리 지도, 비용 설정 (E003)."""
+    x: np.ndarray
+    y: np.ndarray
+    rmap: RidgeMap
+    weight: float = 1.0
+    tau_deg: float = 0.5
+    max_points: int = 240
+    in_refine: bool = True   # False: 능선은 1단계 후보 고르기와 후보끼리 최종 비교에만 쓰고, 2단계 세밀 탐색은 하늘선만
+
+    def picked(self):
+        n = self.x.size
+        if n > self.max_points:
+            o = np.argsort(self.x, kind="stable")
+            k = o[np.round(np.linspace(0, n - 1, self.max_points)).astype(int)]
+            return self.x[k] + 0.0, self.y[k] + 0.0
+        return self.x + 0.0, self.y + 0.0
+
+
+def _ridge_terms_sum(d, tau):
+    return np.sum(np.minimum(d * d, tau * tau), axis=-1)
+
+
 def _pick_cols(valid, n_points):
     cols = np.nonzero(valid)[0]
     if cols.size > n_points:
@@ -240,8 +342,11 @@ class CoarseOut:
 
 
 def coarse_stage(y_photo, valid, width, height, hfov_meas, pitch_meas, roll_meas, ref_az, ref_el,
-                 cfg: MatchConfig) -> CoarseOut:
-    """1단계: 거친 (hfov, roll) 격자 x 전체 yaw (기준 간격, 가장 가까운 표본). 사전정보와 무관해 재사용 가능."""
+                 cfg: MatchConfig, ridge: RidgeInput | None = None) -> CoarseOut:
+    """1단계: 거친 (hfov, roll) 격자 x 전체 yaw (기준 간격, 가장 가까운 표본). 사전정보와 무관해 재사용 가능.
+
+    ridge 를 주면(E003) 비용에 능선 항을 더합니다. None 이면 E001 과 같은 계산.
+    """
     cols = _pick_cols(valid, cfg.n_points)
     if cols.size < 10:
         raise ValueError("쓸 수 있는 하늘선 열이 너무 적습니다")
@@ -251,28 +356,43 @@ def coarse_stage(y_photo, valid, width, height, hfov_meas, pitch_meas, roll_meas
     n_ref = ref_az.size
     best = np.full(n_ref, np.inf)
     shifts = np.arange(n_ref)[:, None]
+    if ridge is not None:
+        rx, ry = ridge.picked()
+        if abs(ridge.rmap.az_step - step) > 1e-9 or ridge.rmap.dist.shape[0] != n_ref:
+            raise ValueError("능선 지도와 기준 하늘선의 방위 간격이 다릅니다")
     for dh, dr in itertools.product(cfg.coarse_hfov_rel, cfg.coarse_roll_deg):
         az_rel, el = pixels_to_dirs(xs, ys, width, height, hfov_meas * (1 + dh), 0.0, pitch_meas, roll_meas + dr)
         k = np.round(az_rel[0] / step).astype(np.int64)
         idx = (k[None, :] + shifts) % n_ref  # (n_yaw, N)
         dx = xs if cfg.coarse_detrend else None
-        best = np.minimum(best, _residual_cost(el, ref_el[idx], cfg, detrend_x=dx))
+        if ridge is None or rx.size == 0:
+            best = np.minimum(best, _residual_cost(el, ref_el[idx], cfg, detrend_x=dx))
+            continue
+        c, off, slope, xbar = _residual_cost_shift(el, ref_el[idx], cfg, detrend_x=dx)
+        azr, elr = pixels_to_dirs(rx, ry, width, height, hfov_meas * (1 + dh), 0.0, pitch_meas, roll_meas + dr)
+        kr = np.round(azr[0] / step).astype(np.int64)
+        elc = elr[0][None, :] - off - slope * (rx[None, :] - xbar)  # (n_yaw, M)
+        d = ridge.rmap.lookup_idx(kr[None, :] + shifts, elc)
+        c = c + ridge.weight * _ridge_terms_sum(d, ridge.tau_deg) / xs.size
+        best = np.minimum(best, c)
     return CoarseOut(xs=xs, ys=ys, best=best)
 
 
 def match_skyline(y_photo, valid, width, height, hfov_meas, pitch_meas, roll_meas,
                   ref_az, ref_el, cfg: MatchConfig | None = None, prior: CompassPrior | None = None,
-                  coarse: CoarseOut | None = None) -> MatchResult:
+                  coarse: CoarseOut | None = None, ridge: RidgeInput | None = None) -> MatchResult:
     """사진 하늘선 y_photo (W,)와 쓸 열 valid (W,) 로 방위(yaw)와 (hfov, pitch, roll)을 찾습니다.
 
     hfov/pitch/roll_meas: 휴대폰이 알려 주는 값(EXIF 화각, 기울기 센서). 그 주변만 탐색합니다.
     ref_az: 0부터 등간격인 기준 방위 (n,), ref_el: 기준 하늘선 올려본 각 (n,).
     prior: 나침반 사전정보 (E002). None 이면 E001 과 똑같이 동작합니다.
-    coarse: 같은 사진의 coarse_stage 결과 (여러 사전정보 설정을 비교할 때 재사용).
+    coarse: 같은 사진의 coarse_stage 결과 (여러 사전정보 설정을 비교할 때 재사용. 같은 ridge 로 만든 것이어야 함).
+    ridge: 사진 능선 점과 기준 능선 지도 (E003). None 이면 하늘선만 씁니다.
     """
     cfg = cfg or MatchConfig()
     if coarse is None:
-        coarse = coarse_stage(y_photo, valid, width, height, hfov_meas, pitch_meas, roll_meas, ref_az, ref_el, cfg)
+        coarse = coarse_stage(y_photo, valid, width, height, hfov_meas, pitch_meas, roll_meas, ref_az, ref_el, cfg,
+                              ridge=ridge)
     xs, ys, best_raw = coarse.xs, coarse.ys, coarse.best
 
     best = best_raw
@@ -302,9 +422,19 @@ def match_skyline(y_photo, valid, width, height, hfov_meas, pitch_meas, roll_mea
     pen_on = prior is not None and prior.mode == "penalty"
     pen_refine = pen_on and prior.pen_in_refine
 
-    def cost_many(P):
+    has_ridge = ridge is not None and ridge.x.size > 0
+    if has_ridge:
+        rx, ry = ridge.picked()
+
+    def cost_many(P, use_ridge=has_ridge and ridge.in_refine):
         az_rel, el = pixels_to_dirs(xs, ys, width, height, P[:, 1], 0.0, P[:, 3], P[:, 2])
-        c = _residual_cost(el, periodic_interp(az_rel + P[:, :1], ref_az, ref_el), cfg)
+        if use_ridge:
+            c, off, _, _ = _residual_cost_shift(el, periodic_interp(az_rel + P[:, :1], ref_az, ref_el), cfg)
+            azr, elr = pixels_to_dirs(rx, ry, width, height, P[:, 1], 0.0, P[:, 3], P[:, 2])
+            d = ridge.rmap.lookup(azr + P[:, :1], elr - off)
+            c = c + ridge.weight * _ridge_terms_sum(d, ridge.tau_deg) / xs.size
+        else:
+            c = _residual_cost(el, periodic_interp(az_rel + P[:, :1], ref_az, ref_el), cfg)
         if pen_refine:
             c = c + prior.penalty(P[:, 0], cfg.tau_deg)
         return c
@@ -330,7 +460,11 @@ def match_skyline(y_photo, valid, width, height, hfov_meas, pitch_meas, roll_mea
                 p, c = P[j], float(cs[j])
             else:
                 st = st / 2.0
-        if pen_on and not pen_refine:
+        if has_ridge and not ridge.in_refine:
+            c = float(cost_many(p[None, :], use_ridge=True)[0])
+            if pen_refine:
+                c = c - float(prior.penalty(p[0], cfg.tau_deg))  # 아래에서 한 번만 더함
+        if pen_on and (not pen_refine or (has_ridge and not ridge.in_refine)):
             c = c + float(prior.penalty(p[0], cfg.tau_deg))
         if c < best_c:
             best_p, best_c = p, c
@@ -346,11 +480,18 @@ def match_skyline(y_photo, valid, width, height, hfov_meas, pitch_meas, roll_mea
     return res
 
 
-def cost_at(y_photo, valid, width, height, yaw, hfov, pitch, roll, ref_az, ref_el, cfg: MatchConfig):
-    """주어진 자세에서의 비용 (실패 분석용, 매칭과 같은 열 선택)."""
+def cost_at(y_photo, valid, width, height, yaw, hfov, pitch, roll, ref_az, ref_el, cfg: MatchConfig,
+            ridge: RidgeInput | None = None):
+    """주어진 자세에서의 비용 (실패 분석용, 매칭과 같은 열 선택). ridge 를 주면 능선 항 포함 (E003)."""
     cols = _pick_cols(valid, cfg.n_points)
     az_rel, el = pixels_to_dirs(cols + 0.5, y_photo[cols], width, height, hfov, yaw, pitch, roll)
-    return float(_residual_cost(el[0], periodic_interp(az_rel[0], ref_az, ref_el), cfg))
+    if ridge is None or ridge.x.size == 0:
+        return float(_residual_cost(el[0], periodic_interp(az_rel[0], ref_az, ref_el), cfg))
+    c, off, _, _ = _residual_cost_shift(el[0], periodic_interp(az_rel[0], ref_az, ref_el), cfg)
+    rx, ry = ridge.picked()
+    azr, elr = pixels_to_dirs(rx, ry, width, height, hfov, yaw, pitch, roll)
+    d = ridge.rmap.lookup(azr[0], elr[0] - off[0])
+    return float(c + ridge.weight * _ridge_terms_sum(d, ridge.tau_deg) / cols.size)
 
 
 def angle_diff(a, b):

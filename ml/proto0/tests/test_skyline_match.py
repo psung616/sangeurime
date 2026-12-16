@@ -2,8 +2,9 @@
 
 import numpy as np
 
-from ml.proto0.skyline_match import (Camera, CompassPrior, MatchConfig, angle_diff, match_skyline,
-                                     render_photo_skyline, truth_in_prior_window)
+from ml.proto0.skyline_match import (Camera, CompassPrior, MatchConfig, RidgeInput, angle_diff, cost_at,
+                                     match_skyline, render_photo_skyline, ridge_distance_map,
+                                     truth_in_prior_window)
 
 
 def synth_ref(seed=0, n=3600):
@@ -64,3 +65,36 @@ def test_compass_window_inside_and_outside():
     assert abs(angle_diff(res.yaw_deg, bad.compass_deg)) <= 30.0 + 1e-6
     assert abs(angle_diff(res.global_coarse_yaw, yaw)) < 1.0
     assert res.coarse_ratio > 1.0
+
+
+def test_ridges_resolve_ambiguous_skyline():
+    """하늘선이 180° 주기라 정답과 반대 방향이 똑같이 맞는 장면에서, 한쪽에만 있는 능선을 쓰면 정답을 찾음 (E003)."""
+    n = 3600
+    az = np.arange(n) * 0.1
+    el = -0.5 + 0.3 * np.sin(np.radians(2 * az)) + 0.15 * np.sin(np.radians(6 * az) + 1.0)  # 180° 주기
+    # 기준 능선: 방위 40~140° 에만 있는 한 겹 (하늘선 아래 약 3°)
+    m = (az >= 40) & (az <= 140)
+    r_az = az[m]
+    r_el = -3.5 + 0.6 * np.sin(np.radians(5 * r_az))
+    rmap = ridge_distance_map(r_az, r_el, 0.1, n, 3.0, -30.0, 0.02, 1.0)
+    yaw, hfov, pitch, roll = 90.0, 60.0, 0.5, -0.3
+    cam = Camera(800, 600, hfov, yaw, pitch, roll)
+    y, valid = render_photo_skyline(cam, az, el)
+    x_r, y_r = cam.dir_to_pixel(r_az, r_el)
+    ok = np.isfinite(x_r) & (x_r >= 0) & (x_r < 800) & (y_r >= 0) & (y_r < 600)
+    ridge = RidgeInput(x_r[ok], y_r[ok], rmap, weight=1.0, tau_deg=0.5)
+    cfg = MatchConfig()
+    # 하늘선만: 정답과 반대 방향의 비용이 같음 (모호)
+    c_true = cost_at(y, valid, 800, 600, yaw, hfov, pitch, roll, az, el, cfg)
+    c_opp = cost_at(y, valid, 800, 600, yaw + 180.0, hfov, pitch, roll, az, el, cfg)
+    assert abs(c_true - c_opp) < 1e-9
+    # 능선을 더하면 반대 방향 비용이 커지고, 매칭이 정답을 찾음
+    assert cost_at(y, valid, 800, 600, yaw + 180.0, hfov, pitch, roll, az, el, cfg, ridge=ridge) > \
+        cost_at(y, valid, 800, 600, yaw, hfov, pitch, roll, az, el, cfg, ridge=ridge) + 0.01
+    res = match_skyline(y, valid, 800, 600, hfov, pitch, roll, az, el, cfg, ridge=ridge)
+    assert abs(angle_diff(res.yaw_deg, yaw)) < 0.1, res
+    # 능선 점이 없으면 하늘선만과 같은 결과 (연무로 능선이 다 빠진 경우 나빠지지 않음)
+    empty = RidgeInput(np.zeros(0), np.zeros(0), rmap)
+    r0 = match_skyline(y, valid, 800, 600, hfov, pitch, roll, az, el, cfg)
+    r1 = match_skyline(y, valid, 800, 600, hfov, pitch, roll, az, el, cfg, ridge=empty)
+    assert r0.yaw_deg == r1.yaw_deg and r0.cost == r1.cost

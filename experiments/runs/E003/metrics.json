@@ -1,0 +1,1087 @@
+{
+  "experiment": "E003",
+  "note": "합성 하늘선 + 렌더 능선 + 가정한 능선 검출 잡음. 실제 사진 정확도가 아니고 능선 검출 모형은 가정",
+  "n": 100,
+  "report_seed": 20261216,
+  "success_threshold_deg": 5.0,
+  "big_error_deg": 30.0,
+  "ridge_spec": {
+    "ratio_min": 1.5,
+    "dmin_m": 2000.0,
+    "weight": 1.0,
+    "tau_deg": 0.3,
+    "in_refine": false
+  },
+  "ridge_spec_name": "R1.5_d2k_w1_t0.3_cand",
+  "k_layers": 3,
+  "clip_deg": 1.0,
+  "haze_v_m": {
+    "weak": 20000.0,
+    "mid": 7000.0,
+    "strong": 1500.0
+  },
+  "main_haze": "mid",
+  "ridge_noise": {
+    "white_px": 1.0,
+    "smooth_px": 3.0,
+    "smooth_sigma_cols": 20.0,
+    "drop_sigma_cols": 30.0,
+    "dist_bins_km": [
+      1.0,
+      2.0,
+      4.0,
+      8.0,
+      16.0,
+      32.0
+    ],
+    "false_mean": 3.0,
+    "false_len_px": [
+      40.0,
+      200.0
+    ],
+    "false_wiggle_px": 5.0
+  },
+  "compass_B_spec": {
+    "mode": "penalty",
+    "pen_scale_deg": 30.0,
+    "pen_lambda": 0.03
+  },
+  "compass_models": [
+    "G5",
+    "G15",
+    "G30",
+    "O15"
+  ],
+  "match_config": {
+    "hfov_range_rel": 0.06,
+    "roll_range_deg": 3.6,
+    "pitch_range_deg": 2.4,
+    "n_points": 240,
+    "coarse_hfov_rel": [
+      -0.04,
+      0.0,
+      0.04
+    ],
+    "coarse_roll_deg": [
+      -2.4,
+      0.0,
+      2.4
+    ],
+    "top_k": 6,
+    "nms_deg": 2.0,
+    "offset": true,
+    "tau_deg": 0.5,
+    "coarse_detrend": true,
+    "detrend_clip_deg": 1.0,
+    "refine_iters": 14,
+    "refine_step0": [
+      0.4,
+      0.02,
+      1.0,
+      0.8
+    ]
+  },
+  "reproduction": {
+    "ok": true,
+    "e001_n": 400,
+    "e001_max_abs_yaw_diff_deg": 0.0,
+    "e002B_n": 1600,
+    "e002B_max_abs_yaw_diff_deg": 0.0,
+    "tolerance_deg": 0.0002
+  },
+  "git_commit": "fedb2ef645e129f3543bfff2732cf699d49fee40",
+  "git_worktree_dirty_ml_geo": true,
+  "main_no_compass": {
+    "L0": {
+      "sky_only_E001": {
+        "n": 100,
+        "median_err_deg": 0.00011573807329057217,
+        "p90_err_deg": 0.00035401809958273133,
+        "success_5deg": 1.0,
+        "n_over_30deg": 0,
+        "sec_per_photo_mean_parallel": 0.8885085109996725,
+        "median_ridge_pts": 0.0
+      },
+      "sky_ridge": {
+        "n": 100,
+        "median_err_deg": 0.00014654609317688028,
+        "p90_err_deg": 0.0014920130519755082,
+        "success_5deg": 1.0,
+        "n_over_30deg": 0,
+        "sec_per_photo_mean_parallel": 1.3939344480022555,
+        "median_ridge_pts": 595.0
+      },
+      "vs_E001": {
+        "n_broken": 0,
+        "n_fixed": 0,
+        "n_worse_by_1deg": 0,
+        "n_better_by_1deg": 0
+      }
+    },
+    "L1": {
+      "sky_only_E001": {
+        "n": 100,
+        "median_err_deg": 0.002197917675303529,
+        "p90_err_deg": 0.0061501818529308165,
+        "success_5deg": 0.99,
+        "n_over_30deg": 1,
+        "sec_per_photo_mean_parallel": 0.945002818996727,
+        "median_ridge_pts": 0.0
+      },
+      "sky_ridge": {
+        "n": 100,
+        "median_err_deg": 0.0026550870293675644,
+        "p90_err_deg": 0.010304022416744375,
+        "success_5deg": 1.0,
+        "n_over_30deg": 0,
+        "sec_per_photo_mean_parallel": 1.4597277330051293,
+        "median_ridge_pts": 595.0
+      },
+      "vs_E001": {
+        "n_broken": 0,
+        "n_fixed": 1,
+        "n_worse_by_1deg": 0,
+        "n_better_by_1deg": 1
+      }
+    },
+    "L2": {
+      "sky_only_E001": {
+        "n": 100,
+        "median_err_deg": 0.04177087055153095,
+        "p90_err_deg": 0.0920789680601445,
+        "success_5deg": 0.99,
+        "n_over_30deg": 1,
+        "sec_per_photo_mean_parallel": 0.9675687190005555,
+        "median_ridge_pts": 0.0
+      },
+      "sky_ridge": {
+        "n": 100,
+        "median_err_deg": 0.04811208512518306,
+        "p90_err_deg": 0.10926949128992194,
+        "success_5deg": 0.99,
+        "n_over_30deg": 0,
+        "sec_per_photo_mean_parallel": 1.5002416600004653,
+        "median_ridge_pts": 605.5
+      },
+      "vs_E001": {
+        "n_broken": 1,
+        "n_fixed": 1,
+        "n_worse_by_1deg": 1,
+        "n_better_by_1deg": 1
+      }
+    },
+    "L3_weak": {
+      "sky_only_E001": {
+        "n": 100,
+        "median_err_deg": 0.9539314950314122,
+        "p90_err_deg": 138.88099515928837,
+        "success_5deg": 0.57,
+        "n_over_30deg": 31,
+        "sec_per_photo_mean_parallel": 1.016263129998988,
+        "median_ridge_pts": 0.0
+      },
+      "sky_ridge": {
+        "n": 100,
+        "median_err_deg": 0.1388145600182611,
+        "p90_err_deg": 16.136492686344244,
+        "success_5deg": 0.85,
+        "n_over_30deg": 8,
+        "sec_per_photo_mean_parallel": 1.5668914590016356,
+        "median_ridge_pts": 366.0
+      },
+      "vs_E001": {
+        "n_broken": 4,
+        "n_fixed": 32,
+        "n_worse_by_1deg": 9,
+        "n_better_by_1deg": 40
+      }
+    },
+    "L3_mid": {
+      "sky_only_E001": {
+        "n": 100,
+        "median_err_deg": 0.9539314950314122,
+        "p90_err_deg": 138.88099515928837,
+        "success_5deg": 0.57,
+        "n_over_30deg": 31,
+        "sec_per_photo_mean_parallel": 1.016263129998988,
+        "median_ridge_pts": 0.0
+      },
+      "sky_ridge": {
+        "n": 100,
+        "median_err_deg": 0.1855700187457785,
+        "p90_err_deg": 24.096318217690673,
+        "success_5deg": 0.83,
+        "n_over_30deg": 9,
+        "sec_per_photo_mean_parallel": 1.5160991019997163,
+        "median_ridge_pts": 213.0
+      },
+      "vs_E001": {
+        "n_broken": 4,
+        "n_fixed": 30,
+        "n_worse_by_1deg": 9,
+        "n_better_by_1deg": 37
+      }
+    },
+    "L3_strong": {
+      "sky_only_E001": {
+        "n": 100,
+        "median_err_deg": 0.9539314950314122,
+        "p90_err_deg": 138.88099515928837,
+        "success_5deg": 0.57,
+        "n_over_30deg": 31,
+        "sec_per_photo_mean_parallel": 1.016263129998988,
+        "median_ridge_pts": 0.0
+      },
+      "sky_ridge": {
+        "n": 100,
+        "median_err_deg": 0.9216238762756461,
+        "p90_err_deg": 144.27788265013243,
+        "success_5deg": 0.61,
+        "n_over_30deg": 29,
+        "sec_per_photo_mean_parallel": 1.4437251040045522,
+        "median_ridge_pts": 23.0
+      },
+      "vs_E001": {
+        "n_broken": 9,
+        "n_fixed": 13,
+        "n_worse_by_1deg": 17,
+        "n_better_by_1deg": 21
+      }
+    }
+  },
+  "reference_compass_B": {
+    "L0": {
+      "G5": {
+        "E002_B": {
+          "n": 100,
+          "median_err_deg": 0.00034054391684890106,
+          "p90_err_deg": 0.0010295615298161922,
+          "success_5deg": 1.0,
+          "n_over_30deg": 0,
+          "sec_per_photo_mean_parallel": 0.884403541997599,
+          "median_ridge_pts": 0.0
+        },
+        "E002_B_plus_ridge": {
+          "n": 100,
+          "median_err_deg": 0.0004459017146984934,
+          "p90_err_deg": 0.002091822054316595,
+          "success_5deg": 1.0,
+          "n_over_30deg": 0,
+          "sec_per_photo_mean_parallel": 1.4067448350015912,
+          "median_ridge_pts": 595.0
+        },
+        "vs_E002_B": {
+          "n_broken": 0,
+          "n_fixed": 0,
+          "n_worse_by_1deg": 0,
+          "n_better_by_1deg": 0
+        },
+        "vs_E001": {
+          "n_broken": 0,
+          "n_fixed": 0,
+          "n_worse_by_1deg": 0,
+          "n_better_by_1deg": 0
+        }
+      },
+      "G15": {
+        "E002_B": {
+          "n": 100,
+          "median_err_deg": 0.0007838091566156891,
+          "p90_err_deg": 0.0019508251224863269,
+          "success_5deg": 1.0,
+          "n_over_30deg": 0,
+          "sec_per_photo_mean_parallel": 0.8865937849978218,
+          "median_ridge_pts": 0.0
+        },
+        "E002_B_plus_ridge": {
+          "n": 100,
+          "median_err_deg": 0.0009987281303267537,
+          "p90_err_deg": 0.0026276465245331343,
+          "success_5deg": 1.0,
+          "n_over_30deg": 0,
+          "sec_per_photo_mean_parallel": 1.403687635998358,
+          "median_ridge_pts": 595.0
+        },
+        "vs_E002_B": {
+          "n_broken": 0,
+          "n_fixed": 0,
+          "n_worse_by_1deg": 0,
+          "n_better_by_1deg": 0
+        },
+        "vs_E001": {
+          "n_broken": 0,
+          "n_fixed": 0,
+          "n_worse_by_1deg": 0,
+          "n_better_by_1deg": 0
+        }
+      },
+      "G30": {
+        "E002_B": {
+          "n": 100,
+          "median_err_deg": 0.0011455804925759594,
+          "p90_err_deg": 0.003068795197239638,
+          "success_5deg": 0.99,
+          "n_over_30deg": 1,
+          "sec_per_photo_mean_parallel": 0.8856249529999332,
+          "median_ridge_pts": 0.0
+        },
+        "E002_B_plus_ridge": {
+          "n": 100,
+          "median_err_deg": 0.0012074422476331392,
+          "p90_err_deg": 0.0027324871615093146,
+          "success_5deg": 1.0,
+          "n_over_30deg": 0,
+          "sec_per_photo_mean_parallel": 1.4095834060004564,
+          "median_ridge_pts": 595.0
+        },
+        "vs_E002_B": {
+          "n_broken": 0,
+          "n_fixed": 1,
+          "n_worse_by_1deg": 0,
+          "n_better_by_1deg": 1
+        },
+        "vs_E001": {
+          "n_broken": 0,
+          "n_fixed": 0,
+          "n_worse_by_1deg": 0,
+          "n_better_by_1deg": 0
+        }
+      },
+      "O15": {
+        "E002_B": {
+          "n": 100,
+          "median_err_deg": 0.0007838091566156891,
+          "p90_err_deg": 0.0018487800225017285,
+          "success_5deg": 1.0,
+          "n_over_30deg": 0,
+          "sec_per_photo_mean_parallel": 0.8869327859999612,
+          "median_ridge_pts": 0.0
+        },
+        "E002_B_plus_ridge": {
+          "n": 100,
+          "median_err_deg": 0.000987421727714377,
+          "p90_err_deg": 0.002220542432110053,
+          "success_5deg": 1.0,
+          "n_over_30deg": 0,
+          "sec_per_photo_mean_parallel": 1.4101751740014878,
+          "median_ridge_pts": 595.0
+        },
+        "vs_E002_B": {
+          "n_broken": 0,
+          "n_fixed": 0,
+          "n_worse_by_1deg": 0,
+          "n_better_by_1deg": 0
+        },
+        "vs_E001": {
+          "n_broken": 0,
+          "n_fixed": 0,
+          "n_worse_by_1deg": 0,
+          "n_better_by_1deg": 0
+        }
+      }
+    },
+    "L1": {
+      "G5": {
+        "E002_B": {
+          "n": 100,
+          "median_err_deg": 0.002282023873391381,
+          "p90_err_deg": 0.006498145293636532,
+          "success_5deg": 1.0,
+          "n_over_30deg": 0,
+          "sec_per_photo_mean_parallel": 0.9558704960005707,
+          "median_ridge_pts": 0.0
+        },
+        "E002_B_plus_ridge": {
+          "n": 100,
+          "median_err_deg": 0.0027814709711293517,
+          "p90_err_deg": 0.010337139590353673,
+          "success_5deg": 1.0,
+          "n_over_30deg": 0,
+          "sec_per_photo_mean_parallel": 1.4728714470026898,
+          "median_ridge_pts": 595.0
+        },
+        "vs_E002_B": {
+          "n_broken": 0,
+          "n_fixed": 0,
+          "n_worse_by_1deg": 0,
+          "n_better_by_1deg": 0
+        },
+        "vs_E001": {
+          "n_broken": 0,
+          "n_fixed": 1,
+          "n_worse_by_1deg": 0,
+          "n_better_by_1deg": 1
+        }
+      },
+      "G15": {
+        "E002_B": {
+          "n": 100,
+          "median_err_deg": 0.0024295664235580716,
+          "p90_err_deg": 0.00730802589073961,
+          "success_5deg": 1.0,
+          "n_over_30deg": 0,
+          "sec_per_photo_mean_parallel": 0.9545606219980982,
+          "median_ridge_pts": 0.0
+        },
+        "E002_B_plus_ridge": {
+          "n": 100,
+          "median_err_deg": 0.003165461935566327,
+          "p90_err_deg": 0.010337139590353673,
+          "success_5deg": 1.0,
+          "n_over_30deg": 0,
+          "sec_per_photo_mean_parallel": 1.4649619580004947,
+          "median_ridge_pts": 595.0
+        },
+        "vs_E002_B": {
+          "n_broken": 0,
+          "n_fixed": 0,
+          "n_worse_by_1deg": 0,
+          "n_better_by_1deg": 1
+        },
+        "vs_E001": {
+          "n_broken": 0,
+          "n_fixed": 1,
+          "n_worse_by_1deg": 0,
+          "n_better_by_1deg": 1
+        }
+      },
+      "G30": {
+        "E002_B": {
+          "n": 100,
+          "median_err_deg": 0.0024295664235580716,
+          "p90_err_deg": 0.007763407772037573,
+          "success_5deg": 0.98,
+          "n_over_30deg": 1,
+          "sec_per_photo_mean_parallel": 0.9524611469983938,
+          "median_ridge_pts": 0.0
+        },
+        "E002_B_plus_ridge": {
+          "n": 100,
+          "median_err_deg": 0.003165461935566327,
+          "p90_err_deg": 0.010337139590353673,
+          "success_5deg": 1.0,
+          "n_over_30deg": 0,
+          "sec_per_photo_mean_parallel": 1.474690364000271,
+          "median_ridge_pts": 595.0
+        },
+        "vs_E002_B": {
+          "n_broken": 0,
+          "n_fixed": 2,
+          "n_worse_by_1deg": 0,
+          "n_better_by_1deg": 3
+        },
+        "vs_E001": {
+          "n_broken": 0,
+          "n_fixed": 1,
+          "n_worse_by_1deg": 0,
+          "n_better_by_1deg": 1
+        }
+      },
+      "O15": {
+        "E002_B": {
+          "n": 100,
+          "median_err_deg": 0.0023741011121671818,
+          "p90_err_deg": 0.00730802589073961,
+          "success_5deg": 1.0,
+          "n_over_30deg": 0,
+          "sec_per_photo_mean_parallel": 0.9567980429984163,
+          "median_ridge_pts": 0.0
+        },
+        "E002_B_plus_ridge": {
+          "n": 100,
+          "median_err_deg": 0.0029782514408083216,
+          "p90_err_deg": 0.010337139590353673,
+          "success_5deg": 1.0,
+          "n_over_30deg": 0,
+          "sec_per_photo_mean_parallel": 1.4664065140014282,
+          "median_ridge_pts": 595.0
+        },
+        "vs_E002_B": {
+          "n_broken": 0,
+          "n_fixed": 0,
+          "n_worse_by_1deg": 0,
+          "n_better_by_1deg": 1
+        },
+        "vs_E001": {
+          "n_broken": 0,
+          "n_fixed": 1,
+          "n_worse_by_1deg": 0,
+          "n_better_by_1deg": 1
+        }
+      }
+    },
+    "L2": {
+      "G5": {
+        "E002_B": {
+          "n": 100,
+          "median_err_deg": 0.04177087055153095,
+          "p90_err_deg": 0.0920789680601445,
+          "success_5deg": 1.0,
+          "n_over_30deg": 0,
+          "sec_per_photo_mean_parallel": 0.9616727260005428,
+          "median_ridge_pts": 0.0
+        },
+        "E002_B_plus_ridge": {
+          "n": 100,
+          "median_err_deg": 0.04811208512518306,
+          "p90_err_deg": 0.11287415533348907,
+          "success_5deg": 0.99,
+          "n_over_30deg": 0,
+          "sec_per_photo_mean_parallel": 1.4974429489992327,
+          "median_ridge_pts": 605.5
+        },
+        "vs_E002_B": {
+          "n_broken": 1,
+          "n_fixed": 0,
+          "n_worse_by_1deg": 2,
+          "n_better_by_1deg": 0
+        },
+        "vs_E001": {
+          "n_broken": 1,
+          "n_fixed": 1,
+          "n_worse_by_1deg": 1,
+          "n_better_by_1deg": 1
+        }
+      },
+      "G15": {
+        "E002_B": {
+          "n": 100,
+          "median_err_deg": 0.04289885359904133,
+          "p90_err_deg": 0.09644823106019096,
+          "success_5deg": 1.0,
+          "n_over_30deg": 0,
+          "sec_per_photo_mean_parallel": 0.9626396909973118,
+          "median_ridge_pts": 0.0
+        },
+        "E002_B_plus_ridge": {
+          "n": 100,
+          "median_err_deg": 0.04848259331190263,
+          "p90_err_deg": 0.11287415533348907,
+          "success_5deg": 0.99,
+          "n_over_30deg": 0,
+          "sec_per_photo_mean_parallel": 1.4999217640026472,
+          "median_ridge_pts": 605.5
+        },
+        "vs_E002_B": {
+          "n_broken": 1,
+          "n_fixed": 0,
+          "n_worse_by_1deg": 2,
+          "n_better_by_1deg": 1
+        },
+        "vs_E001": {
+          "n_broken": 1,
+          "n_fixed": 1,
+          "n_worse_by_1deg": 1,
+          "n_better_by_1deg": 1
+        }
+      },
+      "G30": {
+        "E002_B": {
+          "n": 100,
+          "median_err_deg": 0.04323159020752598,
+          "p90_err_deg": 0.10437617246521429,
+          "success_5deg": 0.99,
+          "n_over_30deg": 1,
+          "sec_per_photo_mean_parallel": 0.961110571999452,
+          "median_ridge_pts": 0.0
+        },
+        "E002_B_plus_ridge": {
+          "n": 100,
+          "median_err_deg": 0.04848259331190263,
+          "p90_err_deg": 0.115137490644338,
+          "success_5deg": 0.99,
+          "n_over_30deg": 0,
+          "sec_per_photo_mean_parallel": 1.5009410170000046,
+          "median_ridge_pts": 605.5
+        },
+        "vs_E002_B": {
+          "n_broken": 1,
+          "n_fixed": 1,
+          "n_worse_by_1deg": 2,
+          "n_better_by_1deg": 2
+        },
+        "vs_E001": {
+          "n_broken": 1,
+          "n_fixed": 1,
+          "n_worse_by_1deg": 1,
+          "n_better_by_1deg": 1
+        }
+      },
+      "O15": {
+        "E002_B": {
+          "n": 100,
+          "median_err_deg": 0.04289885359904133,
+          "p90_err_deg": 0.09644823106019096,
+          "success_5deg": 1.0,
+          "n_over_30deg": 0,
+          "sec_per_photo_mean_parallel": 0.9628998309979215,
+          "median_ridge_pts": 0.0
+        },
+        "E002_B_plus_ridge": {
+          "n": 100,
+          "median_err_deg": 0.04811208512518306,
+          "p90_err_deg": 0.11287415533348907,
+          "success_5deg": 0.99,
+          "n_over_30deg": 0,
+          "sec_per_photo_mean_parallel": 1.5000832420002552,
+          "median_ridge_pts": 605.5
+        },
+        "vs_E002_B": {
+          "n_broken": 1,
+          "n_fixed": 0,
+          "n_worse_by_1deg": 2,
+          "n_better_by_1deg": 1
+        },
+        "vs_E001": {
+          "n_broken": 1,
+          "n_fixed": 1,
+          "n_worse_by_1deg": 1,
+          "n_better_by_1deg": 1
+        }
+      }
+    },
+    "L3_weak": {
+      "G5": {
+        "E002_B": {
+          "n": 100,
+          "median_err_deg": 0.18869501874573302,
+          "p90_err_deg": 22.294909036729752,
+          "success_5deg": 0.8,
+          "n_over_30deg": 6,
+          "sec_per_photo_mean_parallel": 1.0118204509993667,
+          "median_ridge_pts": 0.0
+        },
+        "E002_B_plus_ridge": {
+          "n": 100,
+          "median_err_deg": 0.13309555629005843,
+          "p90_err_deg": 4.379127000081719,
+          "success_5deg": 0.91,
+          "n_over_30deg": 1,
+          "sec_per_photo_mean_parallel": 1.5634344390017214,
+          "median_ridge_pts": 366.0
+        },
+        "vs_E002_B": {
+          "n_broken": 5,
+          "n_fixed": 16,
+          "n_worse_by_1deg": 7,
+          "n_better_by_1deg": 23
+        },
+        "vs_E001": {
+          "n_broken": 3,
+          "n_fixed": 37,
+          "n_worse_by_1deg": 3,
+          "n_better_by_1deg": 45
+        }
+      },
+      "G15": {
+        "E002_B": {
+          "n": 100,
+          "median_err_deg": 0.19206200463187884,
+          "p90_err_deg": 26.037825213183535,
+          "success_5deg": 0.77,
+          "n_over_30deg": 7,
+          "sec_per_photo_mean_parallel": 1.0091743979998864,
+          "median_ridge_pts": 0.0
+        },
+        "E002_B_plus_ridge": {
+          "n": 100,
+          "median_err_deg": 0.12822461278376807,
+          "p90_err_deg": 4.379127000081719,
+          "success_5deg": 0.91,
+          "n_over_30deg": 2,
+          "sec_per_photo_mean_parallel": 1.565158644001349,
+          "median_ridge_pts": 366.0
+        },
+        "vs_E002_B": {
+          "n_broken": 4,
+          "n_fixed": 18,
+          "n_worse_by_1deg": 7,
+          "n_better_by_1deg": 26
+        },
+        "vs_E001": {
+          "n_broken": 2,
+          "n_fixed": 36,
+          "n_worse_by_1deg": 3,
+          "n_better_by_1deg": 45
+        }
+      },
+      "G30": {
+        "E002_B": {
+          "n": 100,
+          "median_err_deg": 0.19206200463187884,
+          "p90_err_deg": 33.766393416094566,
+          "success_5deg": 0.73,
+          "n_over_30deg": 11,
+          "sec_per_photo_mean_parallel": 1.0071851840012824,
+          "median_ridge_pts": 0.0
+        },
+        "E002_B_plus_ridge": {
+          "n": 100,
+          "median_err_deg": 0.14496307848746426,
+          "p90_err_deg": 6.952301848614469,
+          "success_5deg": 0.88,
+          "n_over_30deg": 4,
+          "sec_per_photo_mean_parallel": 1.5619856790019548,
+          "median_ridge_pts": 366.0
+        },
+        "vs_E002_B": {
+          "n_broken": 5,
+          "n_fixed": 20,
+          "n_worse_by_1deg": 8,
+          "n_better_by_1deg": 29
+        },
+        "vs_E001": {
+          "n_broken": 3,
+          "n_fixed": 34,
+          "n_worse_by_1deg": 5,
+          "n_better_by_1deg": 44
+        }
+      },
+      "O15": {
+        "E002_B": {
+          "n": 100,
+          "median_err_deg": 0.2073790461669205,
+          "p90_err_deg": 33.61722906889905,
+          "success_5deg": 0.75,
+          "n_over_30deg": 11,
+          "sec_per_photo_mean_parallel": 1.0056601249991217,
+          "median_ridge_pts": 0.0
+        },
+        "E002_B_plus_ridge": {
+          "n": 100,
+          "median_err_deg": 0.12822461278376807,
+          "p90_err_deg": 4.643068980443996,
+          "success_5deg": 0.9,
+          "n_over_30deg": 3,
+          "sec_per_photo_mean_parallel": 1.5657197320001432,
+          "median_ridge_pts": 366.0
+        },
+        "vs_E002_B": {
+          "n_broken": 4,
+          "n_fixed": 19,
+          "n_worse_by_1deg": 7,
+          "n_better_by_1deg": 28
+        },
+        "vs_E001": {
+          "n_broken": 2,
+          "n_fixed": 35,
+          "n_worse_by_1deg": 3,
+          "n_better_by_1deg": 45
+        }
+      }
+    },
+    "L3_mid": {
+      "G5": {
+        "E002_B": {
+          "n": 100,
+          "median_err_deg": 0.18869501874573302,
+          "p90_err_deg": 22.294909036729752,
+          "success_5deg": 0.8,
+          "n_over_30deg": 6,
+          "sec_per_photo_mean_parallel": 1.0118204509993667,
+          "median_ridge_pts": 0.0
+        },
+        "E002_B_plus_ridge": {
+          "n": 100,
+          "median_err_deg": 0.14368507057676538,
+          "p90_err_deg": 4.52598965098182,
+          "success_5deg": 0.9,
+          "n_over_30deg": 3,
+          "sec_per_photo_mean_parallel": 1.5191363959986484,
+          "median_ridge_pts": 213.0
+        },
+        "vs_E002_B": {
+          "n_broken": 5,
+          "n_fixed": 15,
+          "n_worse_by_1deg": 9,
+          "n_better_by_1deg": 20
+        },
+        "vs_E001": {
+          "n_broken": 3,
+          "n_fixed": 36,
+          "n_worse_by_1deg": 4,
+          "n_better_by_1deg": 43
+        }
+      },
+      "G15": {
+        "E002_B": {
+          "n": 100,
+          "median_err_deg": 0.19206200463187884,
+          "p90_err_deg": 26.037825213183535,
+          "success_5deg": 0.77,
+          "n_over_30deg": 7,
+          "sec_per_photo_mean_parallel": 1.0091743979998864,
+          "median_ridge_pts": 0.0
+        },
+        "E002_B_plus_ridge": {
+          "n": 100,
+          "median_err_deg": 0.1503348827666855,
+          "p90_err_deg": 7.774812529039176,
+          "success_5deg": 0.88,
+          "n_over_30deg": 3,
+          "sec_per_photo_mean_parallel": 1.5233525719985481,
+          "median_ridge_pts": 213.0
+        },
+        "vs_E002_B": {
+          "n_broken": 5,
+          "n_fixed": 16,
+          "n_worse_by_1deg": 9,
+          "n_better_by_1deg": 23
+        },
+        "vs_E001": {
+          "n_broken": 3,
+          "n_fixed": 34,
+          "n_worse_by_1deg": 4,
+          "n_better_by_1deg": 43
+        }
+      },
+      "G30": {
+        "E002_B": {
+          "n": 100,
+          "median_err_deg": 0.19206200463187884,
+          "p90_err_deg": 33.766393416094566,
+          "success_5deg": 0.73,
+          "n_over_30deg": 11,
+          "sec_per_photo_mean_parallel": 1.0071851840012824,
+          "median_ridge_pts": 0.0
+        },
+        "E002_B_plus_ridge": {
+          "n": 100,
+          "median_err_deg": 0.1418380784874671,
+          "p90_err_deg": 4.816847948611917,
+          "success_5deg": 0.9,
+          "n_over_30deg": 3,
+          "sec_per_photo_mean_parallel": 1.5204694149980786,
+          "median_ridge_pts": 213.0
+        },
+        "vs_E002_B": {
+          "n_broken": 4,
+          "n_fixed": 21,
+          "n_worse_by_1deg": 7,
+          "n_better_by_1deg": 27
+        },
+        "vs_E001": {
+          "n_broken": 2,
+          "n_fixed": 35,
+          "n_worse_by_1deg": 2,
+          "n_better_by_1deg": 43
+        }
+      },
+      "O15": {
+        "E002_B": {
+          "n": 100,
+          "median_err_deg": 0.2073790461669205,
+          "p90_err_deg": 33.61722906889905,
+          "success_5deg": 0.75,
+          "n_over_30deg": 11,
+          "sec_per_photo_mean_parallel": 1.0056601249991217,
+          "median_ridge_pts": 0.0
+        },
+        "E002_B_plus_ridge": {
+          "n": 100,
+          "median_err_deg": 0.1503348827666855,
+          "p90_err_deg": 8.752936541553579,
+          "success_5deg": 0.87,
+          "n_over_30deg": 4,
+          "sec_per_photo_mean_parallel": 1.5223706159988069,
+          "median_ridge_pts": 213.0
+        },
+        "vs_E002_B": {
+          "n_broken": 5,
+          "n_fixed": 17,
+          "n_worse_by_1deg": 8,
+          "n_better_by_1deg": 25
+        },
+        "vs_E001": {
+          "n_broken": 3,
+          "n_fixed": 33,
+          "n_worse_by_1deg": 5,
+          "n_better_by_1deg": 43
+        }
+      }
+    },
+    "L3_strong": {
+      "G5": {
+        "E002_B": {
+          "n": 100,
+          "median_err_deg": 0.18869501874573302,
+          "p90_err_deg": 22.294909036729752,
+          "success_5deg": 0.8,
+          "n_over_30deg": 6,
+          "sec_per_photo_mean_parallel": 1.0118204509993667,
+          "median_ridge_pts": 0.0
+        },
+        "E002_B_plus_ridge": {
+          "n": 100,
+          "median_err_deg": 0.24403131280618595,
+          "p90_err_deg": 28.999091951886555,
+          "success_5deg": 0.8,
+          "n_over_30deg": 10,
+          "sec_per_photo_mean_parallel": 1.4382897100006813,
+          "median_ridge_pts": 23.0
+        },
+        "vs_E002_B": {
+          "n_broken": 8,
+          "n_fixed": 8,
+          "n_worse_by_1deg": 16,
+          "n_better_by_1deg": 15
+        },
+        "vs_E001": {
+          "n_broken": 3,
+          "n_fixed": 26,
+          "n_worse_by_1deg": 10,
+          "n_better_by_1deg": 35
+        }
+      },
+      "G15": {
+        "E002_B": {
+          "n": 100,
+          "median_err_deg": 0.19206200463187884,
+          "p90_err_deg": 26.037825213183535,
+          "success_5deg": 0.77,
+          "n_over_30deg": 7,
+          "sec_per_photo_mean_parallel": 1.0091743979998864,
+          "median_ridge_pts": 0.0
+        },
+        "E002_B_plus_ridge": {
+          "n": 100,
+          "median_err_deg": 0.2558470011448293,
+          "p90_err_deg": 42.13875766459421,
+          "success_5deg": 0.78,
+          "n_over_30deg": 13,
+          "sec_per_photo_mean_parallel": 1.43924384400103,
+          "median_ridge_pts": 23.0
+        },
+        "vs_E002_B": {
+          "n_broken": 8,
+          "n_fixed": 9,
+          "n_worse_by_1deg": 17,
+          "n_better_by_1deg": 16
+        },
+        "vs_E001": {
+          "n_broken": 3,
+          "n_fixed": 24,
+          "n_worse_by_1deg": 10,
+          "n_better_by_1deg": 33
+        }
+      },
+      "G30": {
+        "E002_B": {
+          "n": 100,
+          "median_err_deg": 0.19206200463187884,
+          "p90_err_deg": 33.766393416094566,
+          "success_5deg": 0.73,
+          "n_over_30deg": 11,
+          "sec_per_photo_mean_parallel": 1.0071851840012824,
+          "median_ridge_pts": 0.0
+        },
+        "E002_B_plus_ridge": {
+          "n": 100,
+          "median_err_deg": 0.2657309682893043,
+          "p90_err_deg": 50.43290670204597,
+          "success_5deg": 0.75,
+          "n_over_30deg": 15,
+          "sec_per_photo_mean_parallel": 1.4407232970019686,
+          "median_ridge_pts": 23.0
+        },
+        "vs_E002_B": {
+          "n_broken": 8,
+          "n_fixed": 10,
+          "n_worse_by_1deg": 16,
+          "n_better_by_1deg": 16
+        },
+        "vs_E001": {
+          "n_broken": 5,
+          "n_fixed": 23,
+          "n_worse_by_1deg": 12,
+          "n_better_by_1deg": 31
+        }
+      },
+      "O15": {
+        "E002_B": {
+          "n": 100,
+          "median_err_deg": 0.2073790461669205,
+          "p90_err_deg": 33.61722906889905,
+          "success_5deg": 0.75,
+          "n_over_30deg": 11,
+          "sec_per_photo_mean_parallel": 1.0056601249991217,
+          "median_ridge_pts": 0.0
+        },
+        "E002_B_plus_ridge": {
+          "n": 100,
+          "median_err_deg": 0.2657309682893185,
+          "p90_err_deg": 50.43290670204587,
+          "success_5deg": 0.77,
+          "n_over_30deg": 15,
+          "sec_per_photo_mean_parallel": 1.4434383590021753,
+          "median_ridge_pts": 23.0
+        },
+        "vs_E002_B": {
+          "n_broken": 8,
+          "n_fixed": 10,
+          "n_worse_by_1deg": 16,
+          "n_better_by_1deg": 16
+        },
+        "vs_E001": {
+          "n_broken": 3,
+          "n_fixed": 23,
+          "n_worse_by_1deg": 11,
+          "n_better_by_1deg": 32
+        }
+      }
+    }
+  },
+  "failure_diagnosis_L3_mid": {
+    "n_fail": 17,
+    "n_costlier": 6,
+    "n_tie": 9,
+    "n_search": 2,
+    "err_hist": {
+      "5-30": 8,
+      "30-90": 3,
+      "90-150": 2,
+      "150-180": 4
+    }
+  },
+  "timing_sec": {
+    "reference_pano_keep_grid": 0.9378410000063013,
+    "moved_pano_keep_grid_per_sample": 1.1988229209999555,
+    "matching_wall_total_parallel": 189.30829479999375,
+    "single_process": {
+      "n": 20,
+      "sky_only_sec_mean": 0.6418234050026512,
+      "sky_ridge_sec_mean": 1.0693004300017492,
+      "sky_ridge_sec_p90": 1.1217226499924435,
+      "reference_ridge_map_build_sec": 0.3808902000018861,
+      "note": "노트북 CPU, 1 프로세스. 매칭만 (가짜 사진, 능선 검출 제외). 기준 능선 지도는 장소마다 미리 한 번"
+    }
+  },
+  "worst_L3_mid_figures": [
+    {
+      "figure": "fail_1.png",
+      "idx": 16,
+      "err_deg": 159.38778099482556,
+      "e001_err_deg": 159.38778099482556,
+      "hfov_true": 79.78928713096975,
+      "occ_frac": 0.139,
+      "n_ridge_pts": 1,
+      "n_false_pts": 368,
+      "cost_true": 0.16360312302270336,
+      "cost_est": 0.1521194983825517,
+      "kind": "정답 비용이 더 높음(정보 부족)"
+    },
+    {
+      "figure": "fail_2.png",
+      "idx": 91,
+      "err_deg": -157.29410409904062,
+      "e001_err_deg": 81.95589590095943,
+      "hfov_true": 76.17590929323393,
+      "occ_frac": 0.253,
+      "n_ridge_pts": 456,
+      "n_false_pts": 427,
+      "cost_true": 0.16253020677716212,
+      "cost_est": 0.17798084772708206,
+      "kind": "탐색 실패"
+    }
+  ]
+}

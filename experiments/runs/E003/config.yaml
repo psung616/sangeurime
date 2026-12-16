@@ -1,0 +1,77 @@
+# E003 겹친 능선 신호 설정 (ml/proto0/run_e003.py 가 씀)
+experiment: E003
+compare_to: E001 L3 (주 결과, 나침반 없음). 참고: E002 B (나침반 벌점) + 능선 vs E002 B
+changed: 능선 신호 추가 (그 밖의 가짜 사진 하늘선, 섭동, 매칭 설정은 E001 과 같음)
+git_commit: fedb2ef645e129f3543bfff2732cf699d49fee40
+git_worktree_dirty_ml_geo: true  # true 면 ml/ 코드가 아직 커밋 전 (메인 세션이 커밋)
+command:
+  - .venv\Scripts\python.exe -m ml.proto0.run_e003 --stage val
+  - .venv\Scripts\python.exe -m ml.proto0.run_e003 --stage report
+observer: "북한산(백운대)"  # OSM 파일에서 이름으로 읽음 (좌표는 적지 않음)
+report_seed: 20261216
+n_report: 100
+val_seed: 7
+n_val: 40
+success_threshold_deg: 5.0
+big_error_deg: 30.0
+ridge_definition: depth_image(위 3°~아래 -30°, 0.02° 간격) 에서 위 화소 거리 / 이 화소 거리 >= ratio_min, 가까운 쪽 거리 >= dmin_m, 열마다 위에서부터 k_layers 겹
+k_layers: 3
+ridge_map_clip_deg: 1.0
+ridge_cost: 하늘선 비용 + weight * sum(min(D^2, tau^2)) / N_하늘선, D = 가장 가까운 기준 능선까지 각거리 (EDT)
+val_grid: [{"ratio_min": 1.5, "dmin_m": 1000.0, "weight": 0.25, "tau_deg": 0.3, "in_refine": true}, {"ratio_min": 1.5, "dmin_m": 1000.0, "weight": 0.25, "tau_deg": 0.3, "in_refine": false}, {"ratio_min": 1.5, "dmin_m": 1000.0, "weight": 0.25, "tau_deg": 0.6, "in_refine": true}, {"ratio_min": 1.5, "dmin_m": 1000.0, "weight": 0.25, "tau_deg": 0.6, "in_refine": false}, {"ratio_min": 1.5, "dmin_m": 1000.0, "weight": 1.0, "tau_deg": 0.3, "in_refine": true}, {"ratio_min": 1.5, "dmin_m": 1000.0, "weight": 1.0, "tau_deg": 0.3, "in_refine": false}, {"ratio_min": 1.5, "dmin_m": 1000.0, "weight": 1.0, "tau_deg": 0.6, "in_refine": true}, {"ratio_min": 1.5, "dmin_m": 1000.0, "weight": 1.0, "tau_deg": 0.6, "in_refine": false}, {"ratio_min": 1.5, "dmin_m": 1000.0, "weight": 4.0, "tau_deg": 0.3, "in_refine": true}, {"ratio_min": 1.5, "dmin_m": 1000.0, "weight": 4.0, "tau_deg": 0.3, "in_refine": false}, {"ratio_min": 1.5, "dmin_m": 1000.0, "weight": 4.0, "tau_deg": 0.6, "in_refine": true}, {"ratio_min": 1.5, "dmin_m": 1000.0, "weight": 4.0, "tau_deg": 0.6, "in_refine": false}, {"ratio_min": 1.5, "dmin_m": 2000.0, "weight": 0.25, "tau_deg": 0.3, "in_refine": true}, {"ratio_min": 1.5, "dmin_m": 2000.0, "weight": 0.25, "tau_deg": 0.3, "in_refine": false}, {"ratio_min": 1.5, "dmin_m": 2000.0, "weight": 0.25, "tau_deg": 0.6, "in_refine": true}, {"ratio_min": 1.5, "dmin_m": 2000.0, "weight": 0.25, "tau_deg": 0.6, "in_refine": false}, {"ratio_min": 1.5, "dmin_m": 2000.0, "weight": 1.0, "tau_deg": 0.3, "in_refine": true}, {"ratio_min": 1.5, "dmin_m": 2000.0, "weight": 1.0, "tau_deg": 0.3, "in_refine": false}, {"ratio_min": 1.5, "dmin_m": 2000.0, "weight": 1.0, "tau_deg": 0.6, "in_refine": true}, {"ratio_min": 1.5, "dmin_m": 2000.0, "weight": 1.0, "tau_deg": 0.6, "in_refine": false}, {"ratio_min": 1.5, "dmin_m": 2000.0, "weight": 4.0, "tau_deg": 0.3, "in_refine": true}, {"ratio_min": 1.5, "dmin_m": 2000.0, "weight": 4.0, "tau_deg": 0.3, "in_refine": false}, {"ratio_min": 1.5, "dmin_m": 2000.0, "weight": 4.0, "tau_deg": 0.6, "in_refine": true}, {"ratio_min": 1.5, "dmin_m": 2000.0, "weight": 4.0, "tau_deg": 0.6, "in_refine": false}, {"ratio_min": 1.5, "dmin_m": 4000.0, "weight": 0.25, "tau_deg": 0.3, "in_refine": true}, {"ratio_min": 1.5, "dmin_m": 4000.0, "weight": 0.25, "tau_deg": 0.3, "in_refine": false}, {"ratio_min": 1.5, "dmin_m": 4000.0, "weight": 0.25, "tau_deg": 0.6, "in_refine": true}, {"ratio_min": 1.5, "dmin_m": 4000.0, "weight": 0.25, "tau_deg": 0.6, "in_refine": false}, {"ratio_min": 1.5, "dmin_m": 4000.0, "weight": 1.0, "tau_deg": 0.3, "in_refine": true}, {"ratio_min": 1.5, "dmin_m": 4000.0, "weight": 1.0, "tau_deg": 0.3, "in_refine": false}, {"ratio_min": 1.5, "dmin_m": 4000.0, "weight": 1.0, "tau_deg": 0.6, "in_refine": true}, {"ratio_min": 1.5, "dmin_m": 4000.0, "weight": 1.0, "tau_deg": 0.6, "in_refine": false}, {"ratio_min": 1.5, "dmin_m": 4000.0, "weight": 4.0, "tau_deg": 0.3, "in_refine": true}, {"ratio_min": 1.5, "dmin_m": 4000.0, "weight": 4.0, "tau_deg": 0.3, "in_refine": false}, {"ratio_min": 1.5, "dmin_m": 4000.0, "weight": 4.0, "tau_deg": 0.6, "in_refine": true}, {"ratio_min": 1.5, "dmin_m": 4000.0, "weight": 4.0, "tau_deg": 0.6, "in_refine": false}, {"ratio_min": 2.0, "dmin_m": 1000.0, "weight": 0.25, "tau_deg": 0.3, "in_refine": true}, {"ratio_min": 2.0, "dmin_m": 1000.0, "weight": 0.25, "tau_deg": 0.3, "in_refine": false}, {"ratio_min": 2.0, "dmin_m": 1000.0, "weight": 0.25, "tau_deg": 0.6, "in_refine": true}, {"ratio_min": 2.0, "dmin_m": 1000.0, "weight": 0.25, "tau_deg": 0.6, "in_refine": false}, {"ratio_min": 2.0, "dmin_m": 1000.0, "weight": 1.0, "tau_deg": 0.3, "in_refine": true}, {"ratio_min": 2.0, "dmin_m": 1000.0, "weight": 1.0, "tau_deg": 0.3, "in_refine": false}, {"ratio_min": 2.0, "dmin_m": 1000.0, "weight": 1.0, "tau_deg": 0.6, "in_refine": true}, {"ratio_min": 2.0, "dmin_m": 1000.0, "weight": 1.0, "tau_deg": 0.6, "in_refine": false}, {"ratio_min": 2.0, "dmin_m": 1000.0, "weight": 4.0, "tau_deg": 0.3, "in_refine": true}, {"ratio_min": 2.0, "dmin_m": 1000.0, "weight": 4.0, "tau_deg": 0.3, "in_refine": false}, {"ratio_min": 2.0, "dmin_m": 1000.0, "weight": 4.0, "tau_deg": 0.6, "in_refine": true}, {"ratio_min": 2.0, "dmin_m": 1000.0, "weight": 4.0, "tau_deg": 0.6, "in_refine": false}, {"ratio_min": 2.0, "dmin_m": 2000.0, "weight": 0.25, "tau_deg": 0.3, "in_refine": true}, {"ratio_min": 2.0, "dmin_m": 2000.0, "weight": 0.25, "tau_deg": 0.3, "in_refine": false}, {"ratio_min": 2.0, "dmin_m": 2000.0, "weight": 0.25, "tau_deg": 0.6, "in_refine": true}, {"ratio_min": 2.0, "dmin_m": 2000.0, "weight": 0.25, "tau_deg": 0.6, "in_refine": false}, {"ratio_min": 2.0, "dmin_m": 2000.0, "weight": 1.0, "tau_deg": 0.3, "in_refine": true}, {"ratio_min": 2.0, "dmin_m": 2000.0, "weight": 1.0, "tau_deg": 0.3, "in_refine": false}, {"ratio_min": 2.0, "dmin_m": 2000.0, "weight": 1.0, "tau_deg": 0.6, "in_refine": true}, {"ratio_min": 2.0, "dmin_m": 2000.0, "weight": 1.0, "tau_deg": 0.6, "in_refine": false}, {"ratio_min": 2.0, "dmin_m": 2000.0, "weight": 4.0, "tau_deg": 0.3, "in_refine": true}, {"ratio_min": 2.0, "dmin_m": 2000.0, "weight": 4.0, "tau_deg": 0.3, "in_refine": false}, {"ratio_min": 2.0, "dmin_m": 2000.0, "weight": 4.0, "tau_deg": 0.6, "in_refine": true}, {"ratio_min": 2.0, "dmin_m": 2000.0, "weight": 4.0, "tau_deg": 0.6, "in_refine": false}, {"ratio_min": 2.0, "dmin_m": 4000.0, "weight": 0.25, "tau_deg": 0.3, "in_refine": true}, {"ratio_min": 2.0, "dmin_m": 4000.0, "weight": 0.25, "tau_deg": 0.3, "in_refine": false}, {"ratio_min": 2.0, "dmin_m": 4000.0, "weight": 0.25, "tau_deg": 0.6, "in_refine": true}, {"ratio_min": 2.0, "dmin_m": 4000.0, "weight": 0.25, "tau_deg": 0.6, "in_refine": false}, {"ratio_min": 2.0, "dmin_m": 4000.0, "weight": 1.0, "tau_deg": 0.3, "in_refine": true}, {"ratio_min": 2.0, "dmin_m": 4000.0, "weight": 1.0, "tau_deg": 0.3, "in_refine": false}, {"ratio_min": 2.0, "dmin_m": 4000.0, "weight": 1.0, "tau_deg": 0.6, "in_refine": true}, {"ratio_min": 2.0, "dmin_m": 4000.0, "weight": 1.0, "tau_deg": 0.6, "in_refine": false}, {"ratio_min": 2.0, "dmin_m": 4000.0, "weight": 4.0, "tau_deg": 0.3, "in_refine": true}, {"ratio_min": 2.0, "dmin_m": 4000.0, "weight": 4.0, "tau_deg": 0.3, "in_refine": false}, {"ratio_min": 2.0, "dmin_m": 4000.0, "weight": 4.0, "tau_deg": 0.6, "in_refine": true}, {"ratio_min": 2.0, "dmin_m": 4000.0, "weight": 4.0, "tau_deg": 0.6, "in_refine": false}]
+val_rule: "L1, L2, L3(연무 약/보통/강) 5칸의 5° 성공률 평균이 가장 높은 것. 0.5%p 안이면 30° 넘게 틀린 수 합이 적은 것. 나침반 없이 고름 (주 결과 조건)"
+val_history: "1차(이 파일): 72개 설정 x 40장 x 5칸. 검증 묶음(시드 7)만 씀"
+chosen_on_val: {"ratio_min": 1.5, "dmin_m": 2000.0, "weight": 1.0, "tau_deg": 0.3, "in_refine": false}
+compass_B_from_E002: {"mode": "penalty", "pen_scale_deg": 30.0, "pen_lambda": 0.03}  # E002 검증에서 고른 값 그대로 (능선과 함께 다시 고르지 않음)
+main_haze: mid  # 실험 전에 정함
+haze_detect_prob: exp(-d_near / V)  # 가정
+haze_V_m:
+  weak: 20000.0
+  mid: 7000.0
+  strong: 1500.0
+ridge_noise_seed: [<표본 noise_seed>, 3003]
+ridge_noise:  # L3 능선 검출 잡음 모형 (가정)
+  white_px: 1.0
+  smooth_px: 3.0
+  smooth_sigma_cols: 20.0
+  drop_sigma_cols: 30.0
+  dist_bins_km: [1.0, 2.0, 4.0, 8.0, 16.0, 32.0]
+  false_mean: 3.0
+  false_len_px: [40.0, 200.0]
+  false_wiggle_px: 5.0
+synth:
+  width: 1000
+  height: 750
+  hfov_min: 50.0
+  hfov_max: 80.0
+  pitch_true_max: 4.0
+  roll_true_max: 2.0
+  err_hfov_rel: 0.05
+  err_roll_deg: 3.0
+  err_pitch_deg: 2.0
+  pos_err_max_m: 100.0
+  height_err_max_m: 20.0
+  noise_white_px: 1.0
+  noise_smooth_px: 2.0
+  noise_smooth_sigma_cols: 20.0
+  occ_frac_max: 0.3
+  occ_height_px: [30.0, 200.0]
+match:
+  hfov_range_rel: 0.06
+  roll_range_deg: 3.6
+  pitch_range_deg: 2.4
+  n_points: 240
+  coarse_hfov_rel: [-0.04, 0.0, 0.04]
+  coarse_roll_deg: [-2.4, 0.0, 2.4]
+  top_k: 6
+  nms_deg: 2.0
+  offset: true
+  tau_deg: 0.5
+  coarse_detrend: true
+  detrend_clip_deg: 1.0
+  refine_iters: 14
+  refine_step0: [0.4, 0.02, 1.0, 0.8]
+timing_sec:
+  reference_pano_keep_grid: 0.938
+  moved_pano_keep_grid_per_sample: 1.199
+  matching_wall_parallel: 189.308
