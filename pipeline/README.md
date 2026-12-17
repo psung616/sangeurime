@@ -1,6 +1,7 @@
 # 사진 파이프라인 규칙 (`pipeline/`)
 
-> 담당: theo. 기준: `docs/DESIGN.md` 4.7절, `docs/LICENSES.md` 인터넷 사진 공통 조건 1~7, D-012, D-016, D-017.
+> 담당: theo. 기준: `docs/DESIGN.md` 4.7절, `docs/LICENSES.md` 인터넷 사진 공통 조건 1~7, D-012, D-016, D-017, D-019.
+> 인터넷 사진 수집 계획: `pipeline/COLLECTION-PLAN.md` (2026-12-17, 계획만. 수집 스크립트는 승인 후)
 > 만든 날: 2026-12-17 (M0-10). 지금 있는 것은 **규칙과 형식 검사 도구**뿐입니다. 사진 수집 스크립트와 자동 검사는 승인을 받은 다음 단계에서 만듭니다.
 > 평가셋 쪽 규칙(산 묶음, 해시 목록, 정답 등급)은 `eval/README.md`에 있습니다.
 
@@ -21,7 +22,7 @@
 | `license` 값 | `OWN` | `CONSENT` (업로드 화면에서 동의 확인) | 파일마다 확인: `CC0-1.0`, `PDM-1.0`, `PD`, `CC-BY-x.x`, `CC-BY-SA-x.x`. NC, ND, 불명은 받지 않음 |
 | 용도 `use` | 학습 가능 (`train_ok`) | 학습 가능 (`train_ok`) | BY-SA면 **평가 전용** (`eval_only`), 나머지는 `train_ok` (D-016). Mapillary는 전부 BY-SA |
 | `author` | `owner` | 올린 사람의 키 ID (예: `u01`). 실제 이름은 `data/private/uploaders.csv`에만 | 찍은 사람 이름 (올린 사람이 아니라 촬영자) |
-| `source_url`, `license_url` | 비움 | 비움 | **필수**. 파일 페이지 주소. 좌표가 든 주소(지도 주소 등)는 쓰지 않음 |
+| `source_url`, `license_url` | 비움 | 비움 | **필수**. 좌표 없는 정규 주소(5.1절). 위키미디어 `https://commons.wikimedia.org/wiki/File:<이름>`, Mapillary `https://www.mapillary.com/app/?pKey=<ID>`. 지도 주소, API 주소는 거부 |
 | 위치 정보 | 사진 EXIF | 사진 EXIF + 업로드 순간의 폰 위치(예비) | 위키미디어: 파일의 카메라 위치 틀이나 EXIF(올린 사람이 넣은 값, 보증 없음). Mapillary: API의 보정 위치 |
 | 방향 정보 | 대부분 없음 (EXIF에 있으면 씀) | 폰 나침반, 기울기 (정답 등급 C) | 위키미디어: 있으면 올린 사람이 적은 방향(C). Mapillary: 보정 방향(B) |
 | 얼굴, 번호판 | 검사 필요 | 검사 필요 | 검사 필요. Mapillary는 이미 흐림 처리되어 있어도 검사하고, **흐림을 되돌리는 처리는 하지 않음** |
@@ -109,10 +110,10 @@
 |---|---|---|---|
 | `photo_id` | 예 | 원본 바이트 SHA-256 | |
 | `source` | 예 | `own` / `collect_web` / `wikimedia` / `mapillary` | |
-| `source_url` | 인터넷 사진 | 파일 페이지 주소. `lat=`, `lng=` 같은 좌표 매개변수가 있으면 거부 | 출처 URL |
+| `source_url` | 인터넷 사진 | 좌표 없는 정규 주소 (5.1절). `sanitize_source_url` 결과와 다르면 거부 | 출처 URL |
 | `author` | 예 | 찍은 사람 (2절 표) | 저작자 |
 | `license` | 예 | 2절 표의 값 | 라이선스(판 포함) |
-| `license_url` | 인터넷 사진 | 라이선스 원문 링크 | 라이선스 링크 |
+| `license_url` | 인터넷 사진 | 라이선스 원문 링크. 라이선스와 맞아야 함 (예: `CC-BY-4.0` → `https://creativecommons.org/licenses/by/4.0/`) | 라이선스 링크 |
 | `retrieved` | 예 | 받은 날짜 `YYYY-MM-DD` | 받은 날짜 |
 | `modified` | 예 | 원본을 고쳤는지 `yes`/`no` (잘라내기, 보정. 크기 줄인 학습 사본은 고친 것으로 보지 않음) | 고친 여부 |
 | `use` | 예 | `eval_only` / `train_ok`. **라이선스로 자동 결정**, 손으로 다르게 적으면 거부 | 용도 (D-016) |
@@ -129,6 +130,25 @@
 - 얼굴 검사 전(`unchecked`)이거나 얼굴, 번호판이 있는데 학습, 검증, 평가에 넣음
 - 학습, 검증, 평가에 넣었는데 산 묶음이 없음
 - 좌표 칸(`lat`, `lon`, `gps` 등)이 있거나, 값에 좌표처럼 보이는 숫자 쌍이 있음
+- 인터넷 사진의 `source_url`이 정규 주소가 아니거나(5.1절), `license_url`이 라이선스와 맞지 않음
+
+### 5.1 출처 표시 파일 (git에 올림, D-019)
+- 위치: `pipeline/attribution/web_photos.csv` (**git에 올림**). 인터넷 사진(`wikimedia`, `mapillary`)만 들어갑니다. 대표님 사진과 수집 웹페이지 사진은 넣지 않습니다 (동료 키 ID 보호)
+- 칸은 이 8개뿐이고 순서도 고정: `photo_id, source, source_url, author, license, license_url, retrieved, modified`
+  - 요청받은 6칸(photo_id, 출처 URL, 저작자, 라이선스, 라이선스 링크, 받은 날짜)에 `source`(Mapillary는 로고 표시가 따로 필요해 구분)와 `modified`(CC 출처 표시에 "고쳤음" 표시가 필요, `docs/LICENSES.md` 공통 조건 3)를 더했습니다
+  - 넣지 않는 칸: 좌표, `mountain_group`, `split`, `use`, `face_check`, `note`. 어느 사진이 어느 산 묶음, 어느 쪽인지 이 파일로는 알 수 없습니다
+- 만드는 법: 전체 목록에서 뽑습니다. 손으로 고치지 않습니다
+```
+.venv/Scripts/python -m pipeline.manifest attribution data/manifest/photos.csv
+.venv/Scripts/python -m pipeline.manifest check-attribution
+```
+  전체 목록에 오류가 하나라도 있으면 만들지 않고, 만든 파일이 검사를 통과하지 못하면 기존 파일을 바꾸지 않습니다
+- 주소 정리 규칙 (`sanitize_source_url`)
+  - 위키미디어: 파일 페이지만. `?uselang=`, `#조각`, `http`, 모바일 주소, `index.php?title=File:`은 정규 주소로 바꿈. 지도(`Special:Map`), geohack, wikimap, OSM 지도, `upload.wikimedia.org` 파일 주소, 분류 페이지, **이름에 좌표가 든 파일**은 거부
+  - Mapillary: `lat`, `lng`, `z`, `focus` 같은 지도 매개변수를 버리고 `?pKey=<ID>`만 남김. 이미지 ID가 없거나 Graph API 주소면 거부
+  - 모든 칸: 좌표 숫자 쌍, 도분초, 접속 키나 토큰(`access_token`, `MLY|`), 이메일이 보이면 거부
+- 남는 위험: 정규 주소라도 파일 페이지나 Mapillary 화면을 열면 촬영 위치가 보입니다. D-019에서 대표님이 감수하기로 했습니다(비공개 저장소). 저장소를 공개하기 전에 다시 봅니다
+- 테스트 `pipeline/tests/test_attribution.py`가 저장소의 이 파일 자체도 검사합니다
 
 ## 6. 위치(좌표)를 따로 두는 방법
 - **좌표는 `data/private/` 아래 두 파일에만** 둡니다. `data/`는 `.gitignore`의 `data/*`로 git에서 빠집니다
@@ -137,13 +157,16 @@
 - 출처 목록, 라벨, 해시 목록, 나누기 표에는 좌표가 없습니다. 이들은 photo_id와 산 묶음 ID로만 연결됩니다
 - 학습용 사본은 EXIF 위치를 지워서 만듭니다. 원본(위치 포함)은 수집함에만 남습니다
 - 보고서와 화면에는 좌표를 쓰지 않고 산 묶음 이름만 씁니다
-- 출처 목록도 지금은 `data/` 안(git 제외)에 둡니다. 인터넷 사진의 파일 페이지 주소는 그 페이지에 촬영 위치가 보이는 경우가 많고, 수집 웹페이지 동료의 키 ID도 개인 정보와 이어지기 때문입니다. 앱의 "학습 데이터 출처" 화면에 필요한 목록(학습에 쓴 인터넷 사진의 저작자, 라이선스, 주소)은 출시 전에 이 목록에서 뽑아 만듭니다
+- 전체 출처 목록은 `data/` 안(git 제외)에 둡니다. 산 묶음, 나누기, 수집 웹페이지 동료의 키 ID가 들어 있기 때문입니다
+- 인터넷 사진의 출처 칸만 `pipeline/attribution/web_photos.csv`로 뽑아 git에 올립니다 (D-019, 5.1절). 앱의 "학습 데이터 출처" 화면은 출시 전에 이 파일에서 `use=train_ok`인 사진만 골라 만듭니다(용도는 전체 목록에서 photo_id로 찾음)
 
 ## 7. 지금 있는 도구
 | 파일 | 하는 일 |
 |---|---|
-| `pipeline/manifest.py` | 출처 목록 한 줄 검사(`validate_row`), 파일 전체 검사(`validate_manifest`), 라이선스→용도(`decide_use`) |
+| `pipeline/manifest.py` | 출처 목록 한 줄 검사(`validate_row`), 파일 전체 검사(`validate_manifest`), 라이선스→용도(`decide_use`). 출처 표시 파일: 주소 정리(`sanitize_source_url`), 뽑기(`attribution_rows`, `write_attribution`), 검사(`validate_attribution_row`, `validate_attribution_file`) |
+| `pipeline/attribution/web_photos.csv` | 출처 표시 파일 (git에 올림, 지금은 머리줄만) |
+| `pipeline/COLLECTION-PLAN.md` | 인터넷 사진 수집 계획 |
 | `pipeline/labels.py` | 라벨 파일 형식 검사(`validate_label`) |
-| `pipeline/tests/` | 위 두 도구의 테스트. `.venv/Scripts/python -m pytest -q pipeline eval` |
+| `pipeline/tests/` | 위 도구의 테스트 (`test_manifest.py`, `test_attribution.py`). `.venv/Scripts/python -m pytest -q pipeline eval` |
 
 아직 없는 것: 사진 수집 스크립트(승인 후), 수집함 등록, 자동 검사 5종, 라벨 초안 생성, 확인 화면(hana, M1).

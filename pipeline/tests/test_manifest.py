@@ -29,9 +29,11 @@ def test_good_rows_pass():
                             license="OWN")) == []
     assert validate_row(row(source="collect_web", source_url="", license_url="",
                             author="u01", license="CONSENT", split="val")) == []
-    assert validate_row(row(license="CC-BY-SA-4.0", use="eval_only", split="eval")) == []
+    by_sa = "https://creativecommons.org/licenses/by-sa/4.0/"
+    assert validate_row(row(license="CC-BY-SA-4.0", use="eval_only", split="eval",
+                            license_url=by_sa)) == []
     assert validate_row(row(source="mapillary", license="CC-BY-SA-4.0", use="eval_only",
-                            split="eval",
+                            split="eval", license_url=by_sa,
                             source_url="https://www.mapillary.com/app/?pKey=123")) == []
 
 
