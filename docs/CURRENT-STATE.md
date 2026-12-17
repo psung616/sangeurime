@@ -22,7 +22,7 @@
 
 ## 3. 데이터
 - 실제 사진: 0장 (수집 시작 전)
-- 평가셋: 없음
+- 평가셋: 없음. 규칙은 확정(M0-10, 2026-12-17): `eval/README.md`, `pipeline/README.md`. 첫 판은 `eval_v1`
 - DEM: Copernicus GLO-30 타일 4장(위도 37~39, 경도 126~128) `data/dem/` (git 제외). 라이선스 조건부(`docs/LICENSES.md`)
 - 지명 DB: OSM 봉우리 원본 `data/peaks/osm_peaks_raw.json` (3,019개, 2026-12-15 조회, git 제외). (중복 조회분은 2026-12-16 대표님 승인으로 삭제)
 
