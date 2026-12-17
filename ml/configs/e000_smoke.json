@@ -1,0 +1,39 @@
+{
+  "experiment_id": "E000",
+  "purpose": "노트북 GPU에서 fp16 작은 학습이 끝까지 도는지 확인 (환경 확인 기준선, M0-5). 바꾸는 것: 없음. 비교 대상: 없음",
+  "plan": "docs/research/M0-4-pytorch-install-plan.md 7절",
+  "note_format": "yaml 패키지가 없어 json으로 씀 (새 패키지 설치 안 함)",
+  "seed": 0,
+  "data": {
+    "kind": "스크립트 안에서 난수로 만든 그림과 하늘/지형 마스크 (파일을 읽지 않음, 외부 데이터/Claude 출력/사전학습 가중치 없음)",
+    "image_size": 256,
+    "num_sines": 4,
+    "pixel_noise_std": 0.15
+  },
+  "model": {
+    "name": "SmallUNet",
+    "levels": 4,
+    "base_channels": 16,
+    "in_channels": 3,
+    "out_channels": 1
+  },
+  "train": {
+    "batch_size": 8,
+    "steps": 300,
+    "optimizer": "AdamW",
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "loss": "BCEWithLogits",
+    "amp_dtype": "float16",
+    "grad_scaler": true,
+    "cudnn_benchmark": false,
+    "log_every": 10,
+    "save_weights": false
+  },
+  "limits": {
+    "timeout_sec": 600,
+    "max_vram_gb": 2.0,
+    "final_over_initial_max": 0.5,
+    "loss_window_steps": 10
+  }
+}

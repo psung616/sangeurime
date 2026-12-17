@@ -1,0 +1,55 @@
+{
+  "experiment_id": "E000",
+  "state": "done",
+  "success": true,
+  "criteria": {
+    "끝까지_돎": true,
+    "NaN_없음": true,
+    "끝_손실_처음의_50%_이하": true,
+    "최대_VRAM_2GB_이하": true,
+    "10분_이내": true
+  },
+  "steps_done": 300,
+  "steps_planned": 300,
+  "loss_first_step": 0.6595983505249023,
+  "loss_last_step": 0.042909931391477585,
+  "loss_first_avg": 0.5050731599330902,
+  "loss_last_avg": 0.07659179009497166,
+  "loss_window_steps": 10,
+  "loss_ratio_last_over_first_avg": 0.15164494210129517,
+  "nan_steps": [],
+  "grad_scaler_skips": 0,
+  "final_loss_scale": 65536.0,
+  "peak_vram_allocated_gb": 0.3745,
+  "peak_vram_reserved_gb": 0.457,
+  "elapsed_sec": 13.48,
+  "sec_per_100_steps": [
+    4.84,
+    4.3,
+    4.34
+  ],
+  "n_params": 482737,
+  "env": {
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "capability": [
+      8,
+      9
+    ],
+    "torch": "2.14.1+cu126",
+    "cuda": "12.6",
+    "cudnn": 91002,
+    "driver": "566.14",
+    "python": "3.12.10"
+  },
+  "git": {
+    "commit": "fa6fd619c2c4fdd711a21afc2ea8e47a94b7ddd6",
+    "dirty": true
+  },
+  "overlap_check": {
+    "eval_hash_list": "목록 없음",
+    "train_files_checked": 0,
+    "overlap": 0,
+    "result": "통과"
+  },
+  "weights_saved": false
+}

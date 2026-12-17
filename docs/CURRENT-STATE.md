@@ -14,7 +14,7 @@
 - 저장소: GitHub `psung616/sangeurime` (비공개)
 - 학습 기기: 노트북 RTX 4050 Laptop(VRAM 6GB), RAM 32GB, Windows. Claude Office도 이 노트북에서 동작
 - 예비 기기: 집 PC RTX 5070 Ti(16GB), RAM 32GB. 대표님 승인 후에만 사용
-- Python 가상환경: 저장소 안 `.venv` (Python 3.12.10). 시험판 0용 CPU 패키지만 설치(numpy, scipy, rasterio(GDAL 3.12.2 포함), matplotlib, pillow, requests, pytest). 목록은 `requirements.txt`. GPU용 PyTorch 2.14.1+cu126, torchvision 0.29.1 설치 (2026-12-17 대표님 승인, `requirements-gpu.txt`). GPU 인식, fp16, 자동 혼합 정밀도 확인. 드라이버 566.14 그대로
+- Python 가상환경: 저장소 안 `.venv` (Python 3.12.10). 시험판 0용 CPU 패키지만 설치(numpy, scipy, rasterio(GDAL 3.12.2 포함), matplotlib, pillow, requests, pytest). 목록은 `requirements.txt`. GPU용 PyTorch 2.14.1+cu126, torchvision 0.29.1 설치 (2026-12-17 대표님 승인, `requirements-gpu.txt`). GPU 인식, fp16, 자동 혼합 정밀도 확인. 드라이버 566.14 그대로. 시험 학습 E000 성공(2026-12-17): 300단계 13.5초, 최대 VRAM 0.46GB, NaN 없음 (`experiments/runs/E000/summary.md`). 같은 시드로도 GPU 연산 차이로 결과가 아주 조금 달라짐(판정은 같음)
 - 수집 웹페이지: 아직 없음 (M0-6)
 - Claude 플랜: Pro
 - 노트북 저장소 위치: `C:\Users\psung\Documents\sangeurime\sangeurime` (바깥 폴더 안에 한 번 더 clone됨. 작업은 안쪽 폴더에서)
