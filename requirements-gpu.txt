@@ -1,0 +1,14 @@
+# GPU용 PyTorch (M0-4, 2026-12-17 대표님 승인 설치). 드라이버 566.14(CUDA 12.7)에서 동작하는 cu126 판.
+# 설치: .venv\Scripts\python.exe -m pip install --no-cache-dir -c requirements.txt -r requirements-gpu.txt
+--index-url https://download.pytorch.org/whl/cu126
+torch==2.14.1+cu126
+torchvision==0.29.1+cu126
+mpmath==1.3.0
+typing-extensions==4.16.0
+sympy==1.14.0
+setuptools==78.1.0
+networkx==3.7
+MarkupSafe==3.0.3
+fsspec==2026.9.0
+filelock==4.6.1
+jinja2==3.1.6
