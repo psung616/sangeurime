@@ -271,3 +271,11 @@
 - 지형 경계: dem_edge 2장(학습), 보는 방향 30 km 안에서 DEM 밖으로 나가는 광선이 있는 사진 32장
 - 흐림 의심(라플라시안 분산 30 미만): 8장(평가, Mapillary 7)
 - 중복(pHash 해밍 6 이하): 21쌍, 모두 평가-평가(c03 17쌍: 같은 사람 연속 사진, Mapillary 5쌍). 학습↔평가를 넘는 중복 0
+
+## 14. D-025 반영 (2026-12-18)
+- 위키미디어 위치 틀 방향: 요청 6회, 0.73 MB (`pipeline/fetch_headings.py`, 결과 `data/pipeline/wiki_headings.jsonl`). 280장 중 271장에서 값 얻음
+- 방향 아는 사진 331장(위키 271, Mapillary 60)은 ±35°로 다시 렌더: yes 321, maybe 10, no 0. 전체 yes 724, maybe 42 (maybe는 유지)
+- 제외 표시(파일은 그대로): 중복 빼기 15장 + 흐림 의심 8장 = 22장(겹침 1장) → `split=excluded`, note에 이유와 이전 쪽. 이전 출처 목록은 `data/manifest/photos_before_D025.csv`
+  - 중복에서 남길 사진 규칙: 쪽이 다르면 평가 쪽을 남기고 학습 쪽을 뺌. 같은 쪽이면 화소 수가 큰 쪽, 같으면 흐림 점수(선명도)가 높은 쪽, 그래도 같으면 photo_id가 작은 쪽 (`photo_checks.quality_key`)
+- 지금 바로 쓸 수 있는 장수: 학습 172, 검증 54, 평가 257. 얼굴·도로 확인 대기 261, 제외 22. eval_v1은 그대로(435)
+- `after_download.py`는 출처 목록이 이미 있으면 덮어쓰지 않음(`--force`가 있을 때만)

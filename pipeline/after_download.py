@@ -189,6 +189,10 @@ def main(argv: list[str] | None = None) -> int:
     import cv2
 
     today = datetime.now().strftime("%Y-%m-%d")
+    if MANIFEST.exists() and "--force" not in (argv if argv is not None else sys.argv[1:]):
+        # 출처 목록에는 그 뒤의 결정(D-025 제외 등)이 들어 있으므로 덮어쓰지 않음
+        print("data/manifest/photos.csv가 이미 있어 멈춤 (다시 만들려면 --force, 그 뒤 결정은 다시 반영해야 함)")
+        return 1
     state = [json.loads(l) for l in STATE_FILE.read_text(encoding="utf-8").splitlines() if l.strip()]
     wiki = {r["pageid"]: r for r in map(json.loads, WIKI_FILE.read_text(encoding="utf-8").splitlines())}
     mly = {r["id"]: r for r in map(json.loads, MLY_FILE.read_text(encoding="utf-8").splitlines())}

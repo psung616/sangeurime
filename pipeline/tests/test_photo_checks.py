@@ -92,3 +92,22 @@ def test_duplicates_drop_training_side():
     assert len(cross) == 1 and cross[0]["drop"] == "t" and cross[0]["keep"] == "e"
     same = [d for d in dups if not d["cross_split"]]
     assert len(same) == 1 and same[0]["drop"] == "v2"
+
+
+def test_same_split_keeps_higher_resolution_then_sharper():
+    items = [{"photo_id": "a", "phash": 1, "split": "eval", "pixels": 100, "blur": 900.0},
+             {"photo_id": "b", "phash": 1, "split": "eval", "pixels": 200, "blur": 10.0}]
+    assert P.find_duplicates(items)[0]["keep"] == "b"            # 화소 수 먼저
+    items[1]["pixels"] = 100
+    assert P.find_duplicates(items)[0]["keep"] == "a"            # 같으면 선명한 쪽
+
+
+def test_apply_exclusions_marks_only():
+    rows = [{"photo_id": "a", "split": "eval", "note": ""}, {"photo_id": "b", "split": "inbox", "note": "얼굴"},
+            {"photo_id": "c", "split": "train", "note": ""}, {"photo_id": "d", "split": "excluded", "note": "x"}]
+    table = [{"photo_id": "a", "dup_of": "zzzz", "blur_low": ""}, {"photo_id": "b", "dup_of": "", "blur_low": "yes"},
+             {"photo_id": "c", "dup_of": "", "blur_low": ""}, {"photo_id": "d", "dup_of": "q", "blur_low": "yes"}]
+    out, n = P.apply_exclusions(rows, table, "2026-12-18")
+    assert [r["split"] for r in out] == ["excluded", "excluded", "train", "excluded"]
+    assert "이전 eval" in out[0]["note"] and out[1]["note"].startswith("얼굴; ") and out[3]["note"] == "x"
+    assert n["중복"] == 1 and n["흐림 의심"] == 1

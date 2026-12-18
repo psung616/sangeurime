@@ -125,9 +125,15 @@ def hamming(a: int, b: int) -> int:
     return bin(a ^ b).count("1")
 
 
+def quality_key(item: dict) -> tuple:
+    """같은 쪽 중복에서 남길 사진 고르는 규칙 (D-025): 화소 수가 큰 쪽, 같으면 흐림 점수가 높은(선명한) 쪽,
+    그래도 같으면 photo_id가 작은 쪽. 값이 클수록 남김."""
+    return (item.get("pixels") or 0, item.get("blur") or 0.0, [-ord(c) for c in item["photo_id"]])
+
+
 def find_duplicates(items: list[dict], near: int = PHASH_NEAR) -> list[dict]:
-    """items: [{'photo_id', 'phash', 'split'}]. 거리 near 이하 쌍. 쪽이 다르면 cross=True,
-    빼야 할 쪽(drop)은 학습 쪽(SPLIT_RANK가 큰 쪽). 같은 쪽이면 photo_id가 큰 쪽."""
+    """items: [{'photo_id', 'phash', 'split', ('pixels', 'blur')}]. 거리 near 이하 쌍. 쪽이 다르면 cross=True,
+    빼야 할 쪽(drop)은 학습 쪽(SPLIT_RANK가 큰 쪽). 같은 쪽이면 quality_key가 낮은 쪽."""
     out = []
     for i in range(len(items)):
         for j in range(i + 1, len(items)):
@@ -139,7 +145,7 @@ def find_duplicates(items: list[dict], near: int = PHASH_NEAR) -> list[dict]:
             if cross:
                 drop = a if SPLIT_RANK[a["split"]] > SPLIT_RANK[b["split"]] else b
             else:
-                drop = a if a["photo_id"] > b["photo_id"] else b
+                drop = a if quality_key(a) < quality_key(b) else b
             keep = b if drop is a else a
             out.append({"keep": keep["photo_id"], "drop": drop["photo_id"], "distance": d, "cross_split": cross,
                         "keep_split": keep["split"], "drop_split": drop["split"]})
@@ -147,16 +153,28 @@ def find_duplicates(items: list[dict], near: int = PHASH_NEAR) -> list[dict]:
 
 
 # ---------------------------------------------------------------------------
+WIKI_HEADINGS = DATA / "pipeline" / "wiki_headings.jsonl"
+
+
 def _headings(state: list[dict]) -> dict[str, tuple[float, str]]:
-    """사진별 방향: Mapillary 방향, 없으면 사진 EXIF 방향."""
+    """사진별 방향: Mapillary 방향, 위키미디어 위치 틀 heading(D-025), 없으면 사진 EXIF 방향."""
     from PIL import Image
     mly = {json.loads(l)["id"]: json.loads(l) for l in A.MLY_FILE.read_text(encoding="utf-8").splitlines()}
+    wh = {}
+    if WIKI_HEADINGS.exists():
+        for line in WIKI_HEADINGS.read_text(encoding="utf-8").splitlines():
+            r = json.loads(line)
+            if r.get("heading") is not None:
+                wh[r["photo_id"]] = float(r["heading"]) % 360
     out = {}
     for s in state:
         if s["source"] == "mapillary":
             c = mly[s["key"].split(":", 1)[1]].get("compass")
             if c is not None:
                 out[s["photo_id"]] = (float(c) % 360, "mapillary")
+            continue
+        if s["photo_id"] in wh:
+            out[s["photo_id"]] = (wh[s["photo_id"]], "wikimedia_template")
             continue
         try:
             g = Image.open(s["path"]).getexif().get_ifd(0x8825)
@@ -165,6 +183,31 @@ def _headings(state: list[dict]) -> dict[str, tuple[float, str]]:
         except Exception:
             pass
     return out
+
+
+def apply_exclusions(manifest_rows: list[dict], table: list[dict], today: str) -> tuple[list[dict], Counter]:
+    """D-025: 같은 쪽 중복의 빼기 쪽, 흐림 의심을 split=excluded로 표시 (파일은 지우지 않음).
+    산이 보이나 maybe는 그대로 둠. 이미 excluded면 그대로."""
+    by = {t["photo_id"]: t for t in table}
+    n = Counter()
+    out = []
+    for r in manifest_rows:
+        r = dict(r)
+        t = by.get(r["photo_id"])
+        why = []
+        if t and t.get("dup_of"):
+            why.append(f"중복(남긴 사진 {t['dup_of'][:12]})")
+        if t and t.get("blur_low") == "yes":
+            why.append("흐림 의심")
+        if why and r["split"] != "excluded":
+            prev = r["split"]
+            r["split"] = "excluded"
+            r["note"] = (r["note"] + "; " if r["note"] else "") + f"{today} D-025 제외: {', '.join(why)} (이전 {prev})"
+            for w in why:
+                n[w.split("(")[0]] += 1
+            n[f"from_{prev}"] += 1
+        out.append(r)
+    return out, n
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -203,6 +246,7 @@ def main(argv: list[str] | None = None) -> int:
                           "max_elev_near_deg": None, "above_local_m": None, "dem_out_frac": 1.0, "sector": ""})
             g = _gray(Path(s["path"]))
             r["blur"] = round(blur_score(g), 1)
+            r["pixels"] = int(g.shape[0] * g.shape[1])
             r["phash"] = f"{phash(g):016x}"
             results[pid] = r
             fck.write(json.dumps({"photo_id": pid, "check": "terrain_render", "date": today,
@@ -217,8 +261,8 @@ def main(argv: list[str] | None = None) -> int:
                            f"보임 {sum(1 for v in results.values() if v['terrain_visible'] == 'yes')}")
 
     # 중복
-    items = [{"photo_id": s["photo_id"], "phash": int(results[s["photo_id"]]["phash"], 16), "split": s["split"]}
-             for s in uniq]
+    items = [{"photo_id": s["photo_id"], "phash": int(results[s["photo_id"]]["phash"], 16), "split": s["split"],
+              "pixels": results[s["photo_id"]]["pixels"], "blur": results[s["photo_id"]]["blur"]} for s in uniq]
     dups = find_duplicates(items)
     drop_ids = {d["drop"]: d for d in dups}
 
@@ -273,8 +317,21 @@ def main(argv: list[str] | None = None) -> int:
                                "reasons": [f"{role} {split} d={d['distance']}" + (" 쪽 넘김" if d["cross_split"] else "")]})
     d_sheets = A.contact_sheets(dup_review, DUP_REVIEW, cols=2, rows_n=4)
 
+    mrows = list(csv.DictReader(open(A.MANIFEST, encoding="utf-8", newline="")))
+    new_rows, excl = apply_exclusions(mrows, table, today)
+    tmp = A.MANIFEST.with_suffix(".tmp.csv")
+    A.write_csv(tmp, new_rows, A.M.COLUMNS)
+    problems = A.M.validate_manifest(tmp)
+    if problems:
+        tmp.unlink()
+        raise SystemExit(f"출처 목록 검사 실패 {len(problems)}줄: 바꾸지 않음")
+    tmp.replace(A.MANIFEST)
+
     summary = {
         "photos": len(uniq), "seconds": round(time.time() - t0),
+        "excluded_now": dict(excl),
+        "manifest_split": dict(Counter(r["split"] for r in new_rows)),
+        "ready_by_split": dict(Counter(r["split"] for r in new_rows if r["split"] in ("train", "val", "eval"))),
         "terrain": dict(Counter(t["terrain_visible"] for t in table)),
         "terrain_reason": dict(Counter(t["reason"] for t in table)),
         "terrain_by_planned_split": {sp: dict(Counter(t["terrain_visible"] for t in table if t["planned_split"] == sp))
@@ -282,6 +339,8 @@ def main(argv: list[str] | None = None) -> int:
         "terrain_no_by_group": dict(sorted(Counter(t["mountain_group"] for t in table
                                                    if t["terrain_visible"] == "no").items())),
         "sector_known": sum(1 for t in table if t["sector"] and t["sector"] != "360"),
+        "heading_sources": dict(Counter(t["heading_source"] for t in table)),
+        "terrain_sector_known": dict(Counter(t["terrain_visible"] for t in table if t["sector"] not in ("360", ""))),
         "dem": dict(Counter(t["dem"] for t in table)),
         "dem_out_any": sum(1 for t in table if (t["dem_out_frac"] or 0) > 0),
         "blur_low": sum(1 for t in table if t["blur_low"]),
