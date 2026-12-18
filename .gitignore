@@ -20,3 +20,8 @@ __pycache__/
 node_modules/
 dist/
 .vercel/
+
+# 수집 웹페이지 로컬 개발 (wrangler 흉내 저장소에 사진이 들어갈 수 있음, 비밀값 파일)
+.wrangler/
+.dev.vars
+.dev.vars.*
