@@ -197,3 +197,24 @@ test("Worker까지: 서버가 가끔 503을 내도 결국 모두 올라감, 중�
   assert.equal([...env.BUCKET.objects.keys()].filter((k: string) => k.startsWith("photos/")).length, 5);
   assert.equal([...env.BUCKET.objects.keys()].filter((k: string) => k.startsWith("meta/")).length, 5);
 });
+
+// 노트북 시험(2026-12-18)에서 페이지와 서비스 워커가 같은 사진을 두 번씩 보낸 문제의 재발 방지
+test("다른 쪽(서비스 워커 등)이 잠금을 쥐고 있으면 보내지 않고, 풀리면 보냄", async () => {
+  const b = makeJpeg({ make: "L" });
+  await enqueue(db, blobOf(b), "l.jpg", sampleMeta(b), 0);
+  let held = true;
+  const locks = {
+    async request(_n: string, _o: { ifAvailable: boolean }, cb: (l: unknown) => Promise<unknown>) {
+      return cb(held ? null : {});
+    },
+  };
+  const t1 = scripted([200], [200]);
+  const s1 = await runQueue(db, t1, { now: () => 0, locks });
+  assert.equal(s1.done, 0);
+  assert.deepEqual(t1.calls, []);
+  held = false;
+  const t2 = scripted([200], [200]);
+  const s2 = await runQueue(db, t2, { now: () => 0, locks });
+  assert.equal(s2.done, 1);
+  assert.deepEqual(t2.calls, ["meta", "photo"]);
+});

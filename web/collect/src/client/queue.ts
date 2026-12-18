@@ -158,12 +158,35 @@ async function attempt(db: QueueDB, it: QueueItem, t: Transport, now: () => numb
 
 let running = false;
 
-/** 보낼 차례인 사진을 차례로 보냄. 이미 도는 중이면 바로 돌아감 */
+/** 페이지와 서비스 워커가 같은 대기열을 동시에 보내지 않게 하는 잠금 (Web Locks). 없는 브라우저는 페이지 안 잠금만 씀 */
+export interface QueueLocks {
+  request(name: string, opts: { ifAvailable: boolean }, cb: (lock: unknown) => Promise<unknown>): Promise<unknown>;
+}
+export const QUEUE_LOCK = "sgr-upload-queue";
+
+function defaultLocks(): QueueLocks | undefined {
+  return (globalThis as { navigator?: { locks?: QueueLocks } }).navigator?.locks;
+}
+
+/** 보낼 차례인 사진을 차례로 보냄. 이미 도는 중이면(이 페이지든 서비스 워커든) 바로 돌아감 */
 export async function runQueue(db: QueueDB, t: Transport, opts: {
-  now?: () => number; onChange?: (it: QueueItem) => void; force?: boolean;
+  now?: () => number; onChange?: (it: QueueItem) => void; force?: boolean; locks?: QueueLocks | null;
 } = {}): Promise<RunSummary> {
-  const now = opts.now ?? Date.now;
   const sum: RunSummary = { done: 0, failed: 0, waiting: 0, badKey: false, offline: false };
+  if (running) return sum;
+  const locks = opts.locks === undefined ? defaultLocks() : opts.locks;
+  if (!locks) return runQueueLocked(db, t, opts, sum);
+  let out = sum;
+  await locks.request(QUEUE_LOCK, { ifAvailable: true }, async (lock) => {
+    if (lock) out = await runQueueLocked(db, t, opts, sum); // lock 없음 = 다른 쪽이 보내는 중
+  });
+  return out;
+}
+
+async function runQueueLocked(db: QueueDB, t: Transport, opts: {
+  now?: () => number; onChange?: (it: QueueItem) => void; force?: boolean;
+}, sum: RunSummary): Promise<RunSummary> {
+  const now = opts.now ?? Date.now;
   if (running) return sum;
   running = true;
   try {
