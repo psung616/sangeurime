@@ -21,7 +21,7 @@
 - 작업 방식: **2026-12-15부터 노트북의 Claude Code Remote Control 세션에서만 진행.** 폰이나 노트북에서 지시. Claude Office 연결(M0-12)은 그 뒤
 
 ## 3. 데이터
-- 실제 사진: 0장 (수집 시작 전). 인터넷 사진 수집 계획 `pipeline/COLLECTION-PLAN.md`(위키미디어 공용 약 300장 + Mapillary 약 150장 목표, 승인 전). git에 올리는 출처 표시 파일 형식 확정 `pipeline/attribution/web_photos.csv` (D-019)
+- 실제 사진: 0장 (수집 시작 전). 인터넷 사진 수집 계획 `pipeline/COLLECTION-PLAN.md`(위키미디어 공용 약 300장 + Mapillary 약 150장 목표, 후보 목록 먼저 만들기로 결정 D-020, 프로젝트 이메일과 Mapillary 토큰 대기 중). git에 올리는 출처 표시 파일 형식 확정 `pipeline/attribution/web_photos.csv` (D-019)
 - 평가셋: 없음. 규칙은 확정(M0-10, 2026-12-17): `eval/README.md`, `pipeline/README.md`. 첫 판은 `eval_v1`
 - DEM: Copernicus GLO-30 타일 4장(위도 37~39, 경도 126~128) `data/dem/` (git 제외). 라이선스 조건부(`docs/LICENSES.md`)
 - 지명 DB: OSM 봉우리 원본 `data/peaks/osm_peaks_raw.json` (3,019개, 2026-12-15 조회, git 제외). (중복 조회분은 2026-12-16 대표님 승인으로 삭제)
