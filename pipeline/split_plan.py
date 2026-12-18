@@ -118,7 +118,7 @@ def select_mly(rows: list[dict], per_sequence: int, n: int | None = None) -> lis
 OPTIONS = {
     # 이름: (학습 장수, 학습 묶음당 상한, 학습 올린 사람당 상한, 검증 장수, 평가 올린 사람당 상한, 평가 장수, Mapillary 줄당, Mapillary 장수)
     "A_basic": dict(n_train=300, train_per_group=90, train_per_uploader=15, n_val=None,
-                    eval_per_uploader=25, n_eval=None, mly_per_seq=5, n_mly=None),
+                    eval_per_uploader=25, n_eval=None, mly_per_seq=5, n_mly=60),
     "B_small": dict(n_train=150, train_per_group=40, train_per_uploader=10, n_val=30,
                     eval_per_uploader=15, n_eval=120, mly_per_seq=3, n_mly=None),
     "C_all": dict(n_train=None, train_per_group=None, train_per_uploader=None, n_val=None,

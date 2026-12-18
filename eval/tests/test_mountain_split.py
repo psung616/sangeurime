@@ -24,17 +24,17 @@ def test_groups_file():
         assert all(re.fullmatch(r"osm:node/\d+", p) for p in r["peak_ids"].split(";"))
 
 
-def test_split_file_matches_groups_and_d022():
+def test_split_file_matches_groups_and_decisions():
     groups = {r["group_id"] for r in _rows("mountain_groups.csv")}
     rows = _rows("mountain_split.csv")
     assert list(rows[0].keys()) == ["group_id", "split", "assigned", "note"]
     assert {r["group_id"] for r in rows} == groups
     assert all(r["split"] in ("train", "val", "eval") for r in rows)
     ev = {r["group_id"] for r in rows if r["split"] == "eval"}
-    assert {"c01", "c03", "c10", "c11"} <= ev and len(ev) >= 3   # D-022
-    for r in rows:
-        if r["split"] == "eval":
-            assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["assigned"])
+    assert ev == {"c01", "c02", "c03", "c10", "c11"}                 # D-022 + D-023
+    assert {r["group_id"] for r in rows if r["split"] == "val"} == {"c19", "c23"}   # D-023
+    for r in rows:                                                    # 모두 확정 (날짜 있음)
+        assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["assigned"])
 
 
 def test_no_coordinates_in_files():
