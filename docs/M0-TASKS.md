@@ -12,7 +12,7 @@
 | M0-4 | Python 3.11과 GPU용 PyTorch를 저장소 안 `.venv`에 설치 계획 (필요한 설치 목록과 크기) | nadia | 설치 명령 목록과 크기를 보고. ✅ 2026-12-17 설치 완료 (계획 `docs/research/M0-4-pytorch-install-plan.md`) | 👤 설치 승인 (2026-12-17 승인) |
 | M0-5 | 시험 학습 E000: 작은 모델로 GPU 인식, fp16, 최대 VRAM, 시간 기록 | nadia | `experiments/runs/E000/` 기록, `registry.md` 한 줄. ✅ 2026-12-17 완료 (성공) | 👤 E000 승인 |
 | M0-6 | 수집 웹페이지 v0: PWA, 오프라인 대기와 재전송, EXIF와 업로드 순간 위치·방향 기록, 사람별 접속 키, 동료 동의 확인, 위치 정보 없음 경고 | hana | 아이폰과 안드로이드 실기기에서 사진 1장 이상이 위치와 함께 저장됨 | 👤 저장소 선택, 배포 승인 |
-| M0-7 | 사진 저장소 비교: Vercel Blob과 Cloudflare R2의 무료 한도, 비용, 약관 | hana → henry | 비교표와 추천 1개 | 👤 선택 |
+| M0-7 | 사진 저장소 비교: Vercel Blob과 Cloudflare R2의 무료 한도, 비용, 약관 | hana → henry | 비교표와 추천 1개. ✅ 2026-12-18 완료, Cloudflare R2 선택 (D-026) | 👤 선택 |
 | M0-8 | 예전 산행 사진 중 원본 위치 정보가 있는 것 모으기 (구글 포토, iCloud, 원본 백업) | 👤 대표님 | `data/inbox/`에 30장 이상 | |
 | M0-9 | 실험 도구 초안: `night_status.py`, `launch.ps1` (안전장치 5개 포함), 평가셋 겹침 검사 함수 | nadia (도구), theo (겹침 검사) | 가짜 학습 스크립트로 시작, 거부, 시간 초과가 시험됨 (`pytest`) | |
 | M0-10 | 데이터 규칙 확정: 산 단위 분리 방법, 평가셋 해시 목록 형식, 라벨 파일 형식(봉우리 이름, 화면 좌표, 정렬 값) | theo | `eval/README.md`, `pipeline/README.md`. ✅ 2026-12-17 완료 (검사 도구와 pytest 포함) | |
