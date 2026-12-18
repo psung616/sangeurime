@@ -259,7 +259,11 @@ async function handleAdmin(req: Request, env: Env, url: URL): Promise<Response> 
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
-    if (url.pathname.startsWith("/api/")) return handleApi(req, env, url);
+    if (url.pathname.startsWith("/api/")) {
+      // 노트북 시험 때만: 누가 보냈는지(페이지 탭/서비스 워커) 기록. 키, 좌표는 찍지 않음
+      if (env.DEV_TEST_HOOKS === "1") console.log(`[sender] ${req.method} ${url.pathname.slice(0, 20)} ${(req.headers.get("x-sgr-sender") ?? "?").slice(0, 24)}`);
+      return handleApi(req, env, url);
+    }
     if (url.pathname.startsWith("/admin/")) return handleAdmin(req, env, url);
     if (env.ASSETS) return env.ASSETS.fetch(req);
     return new Response("not found", { status: 404 });

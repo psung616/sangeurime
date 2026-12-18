@@ -20,8 +20,8 @@ async function asResult(p: Promise<Response>): Promise<TResult> {
   return { status: res.status, body };
 }
 
-export function makeFetchTransport(base: string, key: string, fetchFn: FetchFn = fetch): Transport {
-  const auth = { authorization: `Bearer ${key}` };
+export function makeFetchTransport(base: string, key: string, fetchFn: FetchFn = fetch, sender = "sw"): Transport {
+  const auth = { authorization: `Bearer ${key}`, "x-sgr-sender": sender };
   return {
     postMeta: (id: string, meta: PhotoMeta) => asResult(fetchFn(`${base}/api/meta/${id}`, {
       method: "POST", headers: { ...auth, "content-type": "application/json" }, body: JSON.stringify(meta),
@@ -34,8 +34,8 @@ export function makeFetchTransport(base: string, key: string, fetchFn: FetchFn =
 }
 
 /** 페이지용: 사진 PUT만 XHR (올라가는 진행률). 나머지는 fetch */
-export function makeXhrTransport(base: string, key: string, timeoutMs = 30 * 60_000): Transport {
-  const f = makeFetchTransport(base, key);
+export function makeXhrTransport(base: string, key: string, timeoutMs = 30 * 60_000, sender = "page"): Transport {
+  const f = makeFetchTransport(base, key, fetch, sender);
   return {
     ...f,
     putPhoto: (id: string, blob: Blob, onProgress?: (x: number) => void) => new Promise<TResult>((resolve, reject) => {
@@ -43,6 +43,7 @@ export function makeXhrTransport(base: string, key: string, timeoutMs = 30 * 60_
       xhr.open("PUT", `${base}/api/photo/${id}`);
       xhr.setRequestHeader("authorization", `Bearer ${key}`);
       xhr.setRequestHeader("content-type", "application/octet-stream");
+      xhr.setRequestHeader("x-sgr-sender", sender);
       xhr.timeout = timeoutMs;
       xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress?.(e.loaded / e.total); };
       xhr.onload = () => {

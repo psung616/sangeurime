@@ -324,12 +324,14 @@ async function renderQueue(live?: QueueItem) {
   }
 }
 
+/** 탭마다 다른 짧은 번호 (보낸 쪽 구분용, 개인 정보 아님) */
+const TAB_ID = Math.random().toString(36).slice(2, 8);
 let pumping = false;
 async function pump(force = false) {
   if (!key || pumping) return;
   pumping = true;
   try {
-    const t = makeXhrTransport(BASE, key);
+    const t = makeXhrTransport(BASE, key, undefined, `page-${TAB_ID}`);
     const sum = await runQueue(db, t, { force, onChange: (it) => void renderQueue(it) });
     if (sum.badKey) setStatus("초대 링크가 맞지 않습니다. 설정에서 지우고 새 링크를 붙여 넣어 주세요.");
     await cleanupDone(db, t, Date.now());

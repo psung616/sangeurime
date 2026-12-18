@@ -68,3 +68,15 @@ test("저장소에 올라가는 파일에 실제 연락처 이메일이 없음",
     assert.ok(!readFileSync(f, "utf8").includes(real), `실제 이메일이 들어 있음: ${f}`);
   }
 });
+
+// 노트북 시험(2026-12-18): 서비스 워커가 기억한 옛 app.js가 돌아 고친 코드가 안 쓰인 문제의 재발 방지
+test("화면 파일 주소에 판 번호가 붙고, 서비스 워커 보관 목록도 같은 주소", async () => {
+  const a = await buildWith(null);
+  const html = a.read("index.html");
+  const m = html.match(/src="\/app\.js\?v=([0-9a-f]{12})"/);
+  assert.ok(m, "app.js 주소에 ?v= 판 번호");
+  assert.ok(html.includes(`href="/styles.css?v=${m![1]}"`));
+  assert.ok(a.read("privacy.html").includes(`href="/styles.css?v=${m![1]}"`));
+  assert.ok(a.read("sw.js").includes(`/app.js?v=${m![1]}`), "서비스 워커가 같은 주소를 보관");
+  rmSync(a.dir, { recursive: true, force: true });
+});

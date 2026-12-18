@@ -52,24 +52,28 @@ export async function runBuild({ outDir = join(ROOT, "dist", "public"), envPath 
   mkdirSync(outDir, { recursive: true });
   cpSync(join(ROOT, "public"), outDir, { recursive: true });
 
+  // 판 번호 = 소스 내용 해시 (서비스 워커 캐시 이름, 화면 파일 주소의 ?v=)
+  const h = createHash("sha256");
+  for (const f of [...walk(join(ROOT, "src")), ...walk(join(ROOT, "public"))].sort()) h.update(readFileSync(f));
+  const version = h.digest("hex").slice(0, 12);
+
   const consent = readFileSync(join(ROOT, "src", "consent", "consent-v1.html"), "utf8")
     .replace(/<!--[\s\S]*?-->\s*/, "") // 머리 주석(개발 메모)은 빼기
     .replaceAll("{{CONTACT_EMAIL}}", contactHtml(readEnvValue(envPath, "SANGEURIME_CONTACT_EMAIL")));
   for (const page of ["index.html", "privacy.html"]) {
     const p = join(outDir, page);
-    writeFileSync(p, readFileSync(p, "utf8").replace("<!--CONSENT_TEXT-->", consent));
+    // 화면(HTML)은 늘 새로 받으므로, 그 안의 JS/CSS 주소에 판 번호를 붙여 옛 캐시를 쓰지 않게 함
+    // (노트북 시험 2026-12-18: 고친 app.js 대신 서비스 워커가 기억한 옛 app.js가 돈 문제)
+    writeFileSync(p, readFileSync(p, "utf8").replace("<!--CONSENT_TEXT-->", consent)
+      .replaceAll('src="/app.js"', `src="/app.js?v=${version}"`)
+      .replaceAll('href="/styles.css"', `href="/styles.css?v=${version}"`));
   }
-
-  // 판 번호 = 소스 내용 해시 (서비스 워커 캐시 이름)
-  const h = createHash("sha256");
-  for (const f of [...walk(join(ROOT, "src")), ...walk(join(ROOT, "public"))].sort()) h.update(readFileSync(f));
-  const version = h.digest("hex").slice(0, 12);
 
   const common = { bundle: true, minify: true, sourcemap: false, legalComments: "none", target: ["safari15", "chrome100"], logLevel: quiet ? "silent" : "warning" };
   await build({ ...common, entryPoints: [join(ROOT, "src", "client", "main.ts")], outfile: join(outDir, "app.js"), format: "esm",
     define: { __APP_VERSION__: JSON.stringify(version) } });
 
-  const shell = ["/", "/privacy", "/app.js", "/styles.css", "/manifest.webmanifest",
+  const shell = ["/", "/privacy", `/app.js?v=${version}`, `/styles.css?v=${version}`, "/manifest.webmanifest",
     ...walk(join(outDir, "icons")).map((f) => "/" + relative(outDir, f).replaceAll("\\", "/"))];
   await build({ ...common, entryPoints: [join(ROOT, "src", "sw", "sw.ts")], outfile: join(outDir, "sw.js"), format: "iife",
     define: { __APP_VERSION__: JSON.stringify(version), __SHELL__: JSON.stringify(shell) } });
