@@ -643,7 +643,8 @@ def kowiki_coords(client: Client, titles: list[str]) -> dict[str, tuple[float, f
 # ---------------------------------------------------------------------------
 # Mapillary 조회 (토큰은 머리글로만)
 # ---------------------------------------------------------------------------
-MLY_FIELDS = "id,computed_geometry,computed_compass_angle,camera_type,is_pano,captured_at,sequence,creator,width,height"
+MLY_FIELDS = ("id,geometry,computed_geometry,compass_angle,computed_compass_angle,camera_type,is_pano,"
+              "captured_at,sequence,creator,width,height")
 
 
 def mly_headers(token: str) -> dict:
@@ -699,7 +700,9 @@ def mly_count_ids(client: Client, token: str, groups: list[dict], progress: "Pro
 
 
 def parse_mly(item: dict) -> dict:
-    geo = (item.get("computed_geometry") or {}).get("coordinates") or [None, None]
+    cgeo = (item.get("computed_geometry") or {}).get("coordinates")
+    rgeo = (item.get("geometry") or {}).get("coordinates")
+    geo = cgeo or rgeo or [None, None]  # 보정 위치가 없으면 원래 위치
     cap = item.get("captured_at")
     month = None
     if isinstance(cap, (int, float)):
@@ -711,7 +714,10 @@ def parse_mly(item: dict) -> dict:
         "license": "CC-BY-SA-4.0",
         "use": decide_use("CC-BY-SA-4.0"),
         "lat": geo[1], "lon": geo[0],
-        "compass": item.get("computed_compass_angle"),
+        "compass": item.get("computed_compass_angle") if item.get("computed_compass_angle") is not None
+        else item.get("compass_angle"),
+        "computed_geo": cgeo is not None,
+        "computed_compass": item.get("computed_compass_angle") is not None,
         "camera_type": item.get("camera_type"),
         "is_pano": bool(item.get("is_pano")),
         "month": month,
@@ -752,6 +758,9 @@ def summarize(wiki: list[dict], mly: list[dict], groups: list[dict]) -> dict:
             "mly_total": len(mm),
             "mly_compass": sum(1 for r in mm if r.get("compass") is not None),
             "mly_pano": sum(1 for r in mm if r.get("is_pano")),
+            "mly_computed_geo": sum(1 for r in mm if r.get("computed_geo")),
+            "mly_computed_compass": sum(1 for r in mm if r.get("computed_compass")),
+            "mly_top_creator_share": round(max(creators.values()) / len(mm), 2) if mm else None,
             "mly_sequences": len({r.get("sequence") for r in mm}),
             "mly_creators": len(creators),
             "mly_winter": sum(1 for r in mm if r.get("month") in (12, 1, 2)),
@@ -774,12 +783,17 @@ def _write_jsonl(path: Path, rows: list[dict]) -> int:
     return path.stat().st_size
 
 
-def run(which: str, today: str, max_mb: float | None = None) -> int:
+def run(which: str, today: str, max_mb: float | None = None, max_calls: int | None = None,
+        only_groups: set[str] | None = None, tag: str = "") -> int:
     import requests
 
     env = load_env()
     progress = Progress()
-    budget = Budget(max_bytes=int(max_mb * 1048576)) if max_mb else Budget()
+    budget = Budget()
+    if max_mb:
+        budget.max_bytes = int(max_mb * 1048576)
+    if max_calls:
+        budget.max_calls = max_calls
     sess = requests.Session()
     sess.headers["User-Agent"] = user_agent(env.get("SANGEURIME_CONTACT_EMAIL", ""))
     client = Client(sess, budget, progress)
@@ -834,35 +848,38 @@ def run(which: str, today: str, max_mb: float | None = None) -> int:
 
         if which in ("mapillary", "all"):
             token = env.get("MAPILLARY_CLIENT_TOKEN", "")
-            seen_m: dict[str, dict] = {}
-            for g in groups:
+            seen_ids: set[str] = set()
+            sel = [g for g in groups if not only_groups or g["id"] in only_groups]
+            for g in sel:
                 for m in g["members"]:
                     items, trunc, err = mly_images(client, token, m["lat"], m["lon"], g["radius_km"])
                     if err:
                         stats["mly_errors"].append(f"{g['id']} {m['name']}: {err}")
                         progress.write(f"[mapillary] {g['id']} 오류 {err}")
-                        if len(stats["mly_errors"]) >= 3 and not seen_m:
+                        if len(stats["mly_errors"]) >= 3 and not seen_ids:
                             raise StopRun("Mapillary 오류가 이어짐")
                         continue
                     if trunc:
                         stats["truncated"].append(f"mapillary {g['id']} {m['name']}")
-                    for it in items:
-                        seen_m.setdefault(str(it.get("id")), it)
-                progress.write(f"[mapillary] {g['id']} {g['name']} 끝, 지금까지 {len(seen_m)}장 | {client.status()}")
-            for it in seen_m.values():
-                rec = parse_mly(it)
-                if rec["lat"] is None:
-                    continue
-                rec["dem"] = dem_flag(rec["lat"], rec["lon"], tiles)
-                rec["group"], d = assign_group(rec["lat"], rec["lon"], groups)
-                rec["dist_km"] = round(d, 2)
-                if rec["group"] is None:
-                    stats["mly_unassigned"] += 1
-                    continue
-                if rec["dem"] == "dem_missing":
-                    stats["mly_dem_missing_in_groups"] += 1
-                    continue
-                mly_rows.append(rec)
+                    for it in items:  # 바로 풀어 둠: 중간에 멈춰도 받은 것은 남음
+                        iid = str(it.get("id"))
+                        if iid in seen_ids:
+                            continue
+                        seen_ids.add(iid)
+                        rec = parse_mly(it)
+                        if rec["lat"] is None:
+                            continue
+                        rec["dem"] = dem_flag(rec["lat"], rec["lon"], tiles)
+                        rec["group"], d = assign_group(rec["lat"], rec["lon"], groups)
+                        rec["dist_km"] = round(d, 2)
+                        if rec["group"] is None:
+                            stats["mly_unassigned"] += 1
+                            continue
+                        if rec["dem"] == "dem_missing":
+                            stats["mly_dem_missing_in_groups"] += 1
+                            continue
+                        mly_rows.append(rec)
+                progress.write(f"[mapillary] {g['id']} {g['name']} 끝, 후보 {len(mly_rows)}장 | {client.status()}")
 
         if which == "mapillary_count":
             mly_count_ids(client, env.get("MAPILLARY_CLIENT_TOKEN", ""), groups, progress, stats.setdefault("mly_counts", {}))
@@ -887,7 +904,7 @@ def run(which: str, today: str, max_mb: float | None = None) -> int:
     if wiki_rows and which in ("wikimedia", "all"):
         out_bytes += _write_jsonl(OUT_DIR / f"wikimedia_{today}.jsonl", wiki_rows)
     if mly_rows:
-        out_bytes += _write_jsonl(OUT_DIR / f"mapillary_{today}.jsonl", mly_rows)
+        out_bytes += _write_jsonl(OUT_DIR / f"mapillary{tag}_{today}.jsonl", mly_rows)
     summary = {
         "date": today, "which": which, "stopped": stopped,
         "calls": budget.calls, "calls_total": budget.total,
@@ -897,7 +914,7 @@ def run(which: str, today: str, max_mb: float | None = None) -> int:
         "groups": summarize(wiki_rows, mly_rows, groups),
         **stats,
     }
-    spath = OUT_DIR / f"summary_{which}_{today}.json"
+    spath = OUT_DIR / f"summary_{which}{tag}_{today}.json"
     spath.parent.mkdir(parents=True, exist_ok=True)
     spath.write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     STEP_LOG.parent.mkdir(parents=True, exist_ok=True)
@@ -916,6 +933,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--plan", action="store_true", help="산 묶음만 확인 (요청 없음, 좌표 출력 없음)")
     ap.add_argument("--run", choices=["wikimedia", "mapillary", "mapillary_count", "outside", "all"])
     ap.add_argument("--max-mb", type=float, default=None, help="이번 실행의 받은 크기 상한 (MB)")
+    ap.add_argument("--max-calls", type=int, default=None, help="이번 실행의 요청 수 상한")
+    ap.add_argument("--groups", default="", help="이 묶음만 (쉼표로, 예: c01,c03)")
     a = ap.parse_args(argv)
     if a.plan:
         groups, warns = resolve_groups(_load_peaks())
@@ -925,7 +944,9 @@ def main(argv: list[str] | None = None) -> int:
             print("경고:", w)
         return 0
     if a.run:
-        rc = run(a.run, datetime.now().strftime("%Y-%m-%d"), a.max_mb)
+        only = {x.strip() for x in a.groups.split(",") if x.strip()} or None
+        tag = ("_" + "_".join(sorted(only))) if only else ""
+        rc = run(a.run, datetime.now().strftime("%Y-%m-%d"), a.max_mb, a.max_calls, only, tag)
         print("끝 (자세한 내용은 data/pipeline/candidates_progress.log, data/inbox/_candidates/summary_*.json)")
         return rc
     ap.print_help()

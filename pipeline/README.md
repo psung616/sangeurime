@@ -167,7 +167,8 @@
 | `pipeline/attribution/web_photos.csv` | 출처 표시 파일 (git에 올림, 지금은 머리줄만) |
 | `pipeline/COLLECTION-PLAN.md` | 인터넷 사진 수집 계획 |
 | `pipeline/candidates.py` | 인터넷 사진 **후보 목록**(메타데이터만, 사진 0장, D-020 (4)). 위키미디어 공용, Mapillary, 지형 범위 밖 개수. 산 묶음 정의(`GROUPS`), 지형 범위 표시(`dem_flag`), 라이선스 정리(`normalize_license`), 방향(`parse_heading`). 결과는 `data/inbox/_candidates/`(좌표 포함, git 제외), 진행 기록 `data/pipeline/candidates_progress.log`. 실행: `.venv/Scripts/python -m pipeline.candidates --plan` / `--run all` |
+| `pipeline/split_plan.py` | 묶음 배정(`eval/mountain_split.csv`)으로 후보를 나누고 10 km 규칙 최대치 세기, 첫 내려받기 계획안(선택지 A/B/C, 사진은 받지 않음). 선택 목록은 `data/inbox/_candidates/download_plan_*.jsonl` |
 | `pipeline/labels.py` | 라벨 파일 형식 검사(`validate_label`) |
-| `pipeline/tests/` | 위 도구의 테스트 (`test_manifest.py`, `test_attribution.py`, `test_candidates.py`, 네트워크 안 씀). `.venv/Scripts/python -m pytest -q pipeline eval` |
+| `pipeline/tests/` | 위 도구의 테스트 (`test_manifest.py`, `test_attribution.py`, `test_candidates.py`, `test_split_plan.py`, 네트워크 안 씀). `.venv/Scripts/python -m pytest -q pipeline eval` |
 
 아직 없는 것: 사진 내려받기 스크립트(별도 승인 후), 수집함 등록, 자동 검사 5종, 라벨 초안 생성, 확인 화면(hana, M1).

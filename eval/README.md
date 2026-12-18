@@ -115,7 +115,7 @@ b1c0...(64자)
 | `eval/README.md` | 이 문서 | 올림 |
 | `eval/overlap.py`, `eval/tests/` | 해시 목록 읽기, 겹침 검사, 테스트 | 올림 |
 | `eval/hashes/eval_v<N>.txt` | 평가셋 해시 목록 (아직 없음) | 올림 |
-| `eval/mountain_groups.csv` | 산 묶음 목록, 좌표 없음 (아직 없음) | 올림 |
-| `eval/mountain_split.csv` | 묶음별 학습/검증/평가 배정 (아직 없음) | 올림 |
+| `eval/mountain_groups.csv` | 산 묶음 목록 24개, 좌표 없음 (2026-12-18, 봉우리는 OSM 노드 ID) | 올림 |
+| `eval/mountain_split.csv` | 묶음별 학습/검증/평가 배정. 평가 4곳은 D-022로 확정(2026-12-18), 학습·검증은 theo 제안(대표님 확인 전) | 올림 |
 | `data/eval_private/` | 평가 사진, 정답 라벨, 대기 사진 | **제외** |
 | `data/private/locations.csv` | 모든 사진의 촬영 위치 | **제외** |

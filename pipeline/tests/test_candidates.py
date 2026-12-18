@@ -306,3 +306,12 @@ def test_kowiki_coords_via_wikidata(tmp_path):
     client, sess, *_ = _client(tmp_path, [FakeResp(200, ko), FakeResp(200, wd)])
     assert C.kowiki_coords(client, ["가산", "나산"]) == {"가산": (1.5, 2.5)}
     assert len(sess.calls) == 2 and sess.calls[1]["params"]["entity"] == "Q1"
+
+
+def test_parse_mly_falls_back_to_raw_geometry_and_compass():
+    r = C.parse_mly({"id": 9, "geometry": {"coordinates": [2.0, 1.0]}, "compass_angle": 33.0, "is_pano": True})
+    assert (r["lat"], r["lon"]) == (1.0, 2.0) and r["compass"] == 33.0
+    assert r["computed_geo"] is False and r["computed_compass"] is False and r["is_pano"]
+    r2 = C.parse_mly({"id": 9, "geometry": {"coordinates": [0.0, 0.0]}, "computed_geometry": {"coordinates": [2.0, 1.0]},
+                      "compass_angle": 1.0, "computed_compass_angle": 5.0})
+    assert (r2["lat"], r2["lon"]) == (1.0, 2.0) and r2["compass"] == 5.0 and r2["computed_geo"] and r2["computed_compass"]
