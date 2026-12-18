@@ -15,7 +15,7 @@
 - 학습 기기: 노트북 RTX 4050 Laptop(VRAM 6GB), RAM 32GB, Windows. Claude Office도 이 노트북에서 동작
 - 예비 기기: 집 PC RTX 5070 Ti(16GB), RAM 32GB. 대표님 승인 후에만 사용
 - Python 가상환경: 저장소 안 `.venv` (Python 3.12.10). 시험판 0용 CPU 패키지만 설치(numpy, scipy, rasterio(GDAL 3.12.2 포함), matplotlib, pillow, requests, pytest). 목록은 `requirements.txt`. GPU용 PyTorch 2.14.1+cu126, torchvision 0.29.1 설치 (2026-12-17 대표님 승인, `requirements-gpu.txt`). GPU 인식, fp16, 자동 혼합 정밀도 확인. 드라이버 566.14 그대로. 시험 학습 E000 성공(2026-12-17): 300단계 13.5초, 최대 VRAM 0.46GB, NaN 없음 (`experiments/runs/E000/summary.md`). 같은 시드로도 GPU 연산 차이로 결과가 아주 조금 달라짐(판정은 같음) 얼굴 선별용 opencv-python-headless 5.1.0.95와 YuNet 모델 `data/models/yunet/face_detection_yunet_2026may.onnx`(229,738바이트, opencv_zoo, MIT, SHA-256 ebafce4e…22f0f0) 설치 (2026-12-18 대표님 승인 (가)). 내부 사진 선별 전용, 앱에 넣지 않음 (`docs/LICENSES.md`). `.env` 틀 만듦(값은 비어 있음)
-- 수집 웹페이지: **v0 노트북 판 완료 (2026-12-18)** `web/collect/`. TypeScript PWA + Cloudflare Worker, 로컬 R2 흉내로 업로드→노트북 가져오기 시험 통과(웹 테스트 41개, 도구 pytest 10개). 저장소 Cloudflare R2 + Workers (D-026), 동의문 v1. 실기기 시험과 배포는 아직 (Cloudflare 가입, 배포 승인, 운영자 이름 필요)
+- 수집 웹페이지: **v0 노트북 판 완료 (2026-12-18)** `web/collect/`. TypeScript PWA + Cloudflare Worker, 로컬 R2 흉내로 업로드→노트북 가져오기 시험 통과(웹 테스트 43개, 도구 pytest 10개). 대표님 노트북 브라우저 시험 통과(2026-12-18, 가짜 사진 12장 원본과 같음): 필수 항목 전체 동의 추가(D-027), 두 번 보내기와 옛 화면 코드 문제 고침. 저장소 Cloudflare R2 + Workers (D-026), 동의문 v1. 실기기 시험과 배포는 아직 (Cloudflare 가입, 배포 승인, 운영자 이름 필요)
 - Claude 플랜: Pro
 - 노트북 저장소 위치: `C:\Users\psung\Documents\sangeurime\sangeurime` (바깥 폴더 안에 한 번 더 clone됨. 작업은 안쪽 폴더에서)
 - 작업 방식: **2026-12-15부터 노트북의 Claude Code Remote Control 세션에서만 진행.** 폰이나 노트북에서 지시. Claude Office 연결(M0-12)은 그 뒤
