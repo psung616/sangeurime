@@ -1,0 +1,28 @@
+{
+  "name": "sangeurime-collect",
+  "version": "0.0.0",
+  "private": true,
+  "description": "산 사진 수집 웹페이지 (PWA + Cloudflare Worker). 노트북 개발용, 배포 안 함",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.sw.json && tsc -p tsconfig.worker.json",
+    "test": "npm run typecheck && node --test \"tests/**/*.test.ts\"",
+    "dev": "node scripts/build.mjs && wrangler dev --local --ip 127.0.0.1 --port 8787 --persist-to .wrangler/state"
+  },
+  "dependencies": {
+    "exifr": "7.1.3",
+    "idb": "8.0.4"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261216.1",
+    "aws4fetch": "1.0.20",
+    "fake-indexeddb": "6.2.9",
+    "typescript": "7.1.2",
+    "wrangler": "4.176.0"
+  }
+}

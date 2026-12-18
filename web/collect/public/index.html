@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#24543a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="산 사진">
+  <title>산 사진 올리기</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+<header><h1>산 사진 올리기</h1><span id="net" class="pill"></span></header>
+<main>
+
+  <!-- 1. 초대 링크 (홈 화면 앱은 사파리와 저장 공간이 따로라 다시 붙여 넣어야 할 수 있음) -->
+  <section id="screen-key" hidden>
+    <h2>초대 링크를 붙여 넣어 주세요</h2>
+    <p>받으신 초대 링크를 그대로 붙여 넣으면 됩니다. 홈 화면에 추가한 앱을 처음 열 때도 한 번 더 필요할 수 있습니다.</p>
+    <input id="key-input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="초대 링크">
+    <button id="key-save" class="primary">확인</button>
+    <p id="key-msg" class="msg" role="status"></p>
+  </section>
+
+  <!-- 2. 동의 -->
+  <section id="screen-consent" hidden>
+    <div class="consent-text"><!--CONSENT_TEXT--></div>
+    <h3>동의 항목 (따로 체크)</h3>
+    <form id="consent-form">
+      <label><input type="checkbox" name="collect"> (필수) 위 1, 2, 4, 5, 6의 내용으로 사진과 정보를 수집·이용하는 데 동의합니다</label>
+      <label><input type="checkbox" name="exif_location"> (필수) 사진에 들어 있는 촬영 위치 정보를 위 목적으로 수집·이용하는 데 동의합니다</label>
+      <label><input type="checkbox" name="overseas"> (필수) 위 3의 내용으로 사진과 정보를 해외(Cloudflare)에 보관하는 것(개인정보 국외 이전)에 동의합니다</label>
+      <label><input type="checkbox" name="live_location"> (선택) 올리는 순간의 휴대폰 위치와 방향을 함께 보내는 데 동의합니다</label>
+      <label><input type="checkbox" name="age14"> 저는 만 14세 이상입니다</label>
+    </form>
+    <ul id="consent-missing" class="warn-list"></ul>
+    <button id="consent-save" class="primary" disabled>동의하고 시작</button>
+    <p class="small">동의 문구 판: v1 / 동의 시각은 올리는 사진마다 함께 저장됩니다.</p>
+  </section>
+
+  <!-- 3. 올리기 -->
+  <section id="screen-main" hidden>
+    <p class="notice"><strong>알아볼 수 있는 사람이 나온 사진은 올리지 말아 주세요.</strong></p>
+    <p id="os-hint" class="hint"></p>
+    <div class="row">
+      <label class="button primary">사진 고르기<input id="pick-library" type="file" accept="image/*" multiple hidden></label>
+      <label class="button">파일에서 고르기<input id="pick-files" type="file" multiple hidden></label>
+    </div>
+    <ul id="picked" class="items"></ul>
+    <div id="picked-extra" hidden>
+      <label>산 이름 (선택) <input id="mountain" maxlength="100" autocomplete="off"></label>
+      <label>메모 (선택, 좌표는 적지 말아 주세요) <textarea id="memo" maxlength="1000" rows="2"></textarea></label>
+      <p id="memo-warn" class="msg bad" hidden>메모에 좌표처럼 보이는 숫자가 있습니다. 지워 주세요.</p>
+      <p id="storage-warn" class="msg bad" hidden></p>
+      <button id="upload" class="primary">올리기</button>
+    </div>
+
+    <h2>보내는 중인 사진</h2>
+    <p id="queue-status" class="status" role="status"></p>
+    <ul id="queue" class="items"></ul>
+
+    <details id="settings">
+      <summary>설정</summary>
+      <label class="toggle"><input type="checkbox" id="live-toggle"> (선택) 올리는 순간의 휴대폰 위치와 방향을 함께 보내기</label>
+      <p class="small">켜면 올리기를 누를 때 위치와 방향 권한을 묻습니다. 거절해도 사진은 올라갑니다. 끄면 사진에 든 정보만 보냅니다. 바꾸면 새 동의로 기록됩니다.</p>
+      <p class="small">올린 사람 번호: <span id="key-id">확인 전</span></p>
+      <button id="review-consent">동의 내용 다시 보기</button>
+      <button id="forget-key">이 폰에서 초대 링크 지우기</button>
+    </details>
+  </section>
+</main>
+<footer><a href="/privacy">개인정보 안내</a></footer>
+</body>
+</html>

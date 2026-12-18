@@ -1,0 +1,32 @@
+:root { --green: #24543a; --red: #b3261e; --gray: #666; font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; line-height: 1.5; color: #1b1b1b; background: #fff; padding-bottom: env(safe-area-inset-bottom); }
+header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--green); color: #fff; }
+header h1 { font-size: 1.15rem; margin: 0; }
+main { padding: 12px 16px; max-width: 640px; margin: 0 auto; }
+footer { text-align: center; padding: 16px; font-size: .9rem; }
+h2 { font-size: 1.1rem; margin: 1.2em 0 .4em; }
+h3 { font-size: 1rem; margin: 1em 0 .3em; }
+.pill { font-size: .8rem; padding: 2px 8px; border-radius: 10px; background: rgba(255,255,255,.2); }
+.consent-text { font-size: .95rem; border: 1px solid #ddd; border-radius: 8px; padding: 8px 12px; max-height: 50vh; overflow-y: auto; }
+#screen-consent label, #settings label { display: block; margin: 10px 0; }
+input[type=checkbox] { width: 1.2em; height: 1.2em; vertical-align: -3px; margin-right: 6px; }
+input:not([type]), input[type=password], textarea { width: 100%; font-size: 1rem; padding: 8px; border: 1px solid #bbb; border-radius: 6px; }
+button, .button { display: inline-block; font-size: 1rem; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--green); background: #fff; color: var(--green); cursor: pointer; margin: 4px 4px 4px 0; text-align: center; }
+.primary { background: var(--green); color: #fff; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.row .button { flex: 1 1 140px; }
+.notice { background: #fff4e5; border-left: 4px solid #e8a33d; padding: 8px 12px; }
+.hint, .small { color: var(--gray); font-size: .9rem; }
+.items { list-style: none; padding: 0; }
+.items li { border: 1px solid #ddd; border-radius: 8px; padding: 8px 10px; margin: 6px 0; }
+.items .name { font-weight: 600; word-break: break-all; }
+.ok { color: var(--green); }
+.bad, .warn-list { color: var(--red); }
+.bad strong { color: var(--red); }
+progress { width: 100%; }
+.status { font-weight: 600; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+th, td { border: 1px solid #ddd; padding: 6px; text-align: left; vertical-align: top; }
+th { width: 30%; background: #f5f5f5; }

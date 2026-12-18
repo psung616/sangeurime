@@ -1,0 +1,19 @@
+// 수집 웹페이지 Worker 설정. 지금은 노트북 전용(wrangler dev --local). 배포는 대표님 승인 후.
+// 비밀값(KEY_HASHES, ADMIN_KEY_HASH)은 여기 쓰지 않음: 노트북은 .dev.vars(git 제외), 배포 때는 wrangler secret put
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sangeurime-collect",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-12-15",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist/public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/admin/*"]
+  },
+  "r2_buckets": [
+    { "binding": "BUCKET", "bucket_name": "sangeurime-collect-photos" }
+  ],
+  "observability": { "enabled": false }
+}
