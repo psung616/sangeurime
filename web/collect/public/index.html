@@ -31,7 +31,8 @@
   <!-- 2. 동의 -->
   <section id="screen-consent" hidden>
     <div class="consent-text"><!--CONSENT_TEXT--></div>
-    <h3>동의 항목 (따로 체크)</h3>
+    <h3>동의 항목</h3>
+    <label class="all-agree"><input type="checkbox" id="consent-all"> <strong>필수 항목 전체 동의</strong></label>
     <form id="consent-form">
       <label><input type="checkbox" name="collect"> (필수) 위 1, 2, 4, 5, 6의 내용으로 사진과 정보를 수집·이용하는 데 동의합니다</label>
       <label><input type="checkbox" name="exif_location"> (필수) 사진에 들어 있는 촬영 위치 정보를 위 목적으로 수집·이용하는 데 동의합니다</label>
@@ -39,8 +40,8 @@
       <label><input type="checkbox" name="live_location"> (선택) 올리는 순간의 휴대폰 위치와 방향을 함께 보내는 데 동의합니다</label>
       <label><input type="checkbox" name="age14"> 저는 만 14세 이상입니다</label>
     </form>
-    <ul id="consent-missing" class="warn-list"></ul>
     <button id="consent-save" class="primary" disabled>동의하고 시작</button>
+    <p class="small">필수 항목 4개에 모두 체크하면 시작할 수 있습니다. 선택 항목은 체크하지 않아도 됩니다.</p>
     <p class="small">동의 문구 판: v1 / 동의 시각은 올리는 사진마다 함께 저장됩니다.</p>
   </section>
 

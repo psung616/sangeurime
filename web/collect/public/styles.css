@@ -10,6 +10,7 @@ h3 { font-size: 1rem; margin: 1em 0 .3em; }
 .pill { font-size: .8rem; padding: 2px 8px; border-radius: 10px; background: rgba(255,255,255,.2); }
 .consent-text { font-size: .95rem; border: 1px solid #ddd; border-radius: 8px; padding: 8px 12px; max-height: 50vh; overflow-y: auto; }
 #screen-consent label, #settings label { display: block; margin: 10px 0; }
+.all-agree { padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; background: #f4f7f5; }
 input[type=checkbox] { width: 1.2em; height: 1.2em; vertical-align: -3px; margin-right: 6px; }
 input:not([type]), input[type=password], textarea { width: 100%; font-size: 1rem; padding: 8px; border: 1px solid #bbb; border-radius: 6px; }
 button, .button { display: inline-block; font-size: 1rem; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--green); background: #fff; color: var(--green); cursor: pointer; margin: 4px 4px 4px 0; text-align: center; }

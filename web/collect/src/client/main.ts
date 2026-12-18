@@ -95,12 +95,23 @@ function consentFormItems(): Partial<ConsentItems> {
   return out;
 }
 
+function requiredBoxes(): HTMLInputElement[] {
+  const f = $("consent-form") as HTMLFormElement;
+  return REQUIRED_CONSENT_ITEMS.map((k) => f.querySelector<HTMLInputElement>(`input[name=${k}]`)!);
+}
+
+// 빠진 항목을 빨간 글로 늘어놓지 않고 버튼만 잠급니다 (대표님 지시, 2026-12-18)
 function refreshConsentForm() {
   const draft = makeConsent(consentFormItems(), new Date());
-  const reasons = missingReasons(draft);
-  const ul = $("consent-missing");
-  ul.replaceChildren(...reasons.map((r) => el("li", undefined, r)));
-  ($("consent-save") as HTMLButtonElement).disabled = reasons.length > 0;
+  ($("consent-save") as HTMLButtonElement).disabled = missingReasons(draft).length > 0;
+  ($("consent-all") as HTMLInputElement).checked = requiredBoxes().every((b) => b.checked);
+}
+
+/** "필수 항목 전체 동의": 필수 4개만 함께 켜고 끕니다. 선택 항목(업로드 순간 위치)은 따로 고릅니다 (D-026) */
+function onConsentAll(e: Event) {
+  const on = (e.target as HTMLInputElement).checked;
+  for (const b of requiredBoxes()) b.checked = on;
+  refreshConsentForm();
 }
 
 function onConsentSave() {
@@ -357,6 +368,7 @@ async function init() {
 
   $("key-save").addEventListener("click", () => void onKeySave());
   $("consent-form").addEventListener("change", refreshConsentForm);
+  $("consent-all").addEventListener("change", onConsentAll);
   $("consent-save").addEventListener("click", onConsentSave);
   $("pick-library").addEventListener("change", (e) => void onPick(e.target as HTMLInputElement, "library"));
   $("pick-files").addEventListener("change", (e) => void onPick(e.target as HTMLInputElement, "files"));
