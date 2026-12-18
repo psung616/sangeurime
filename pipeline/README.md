@@ -170,7 +170,8 @@
 | `pipeline/split_plan.py` | 묶음 배정(`eval/mountain_split.csv`)으로 후보를 나누고 10 km 규칙 최대치 세기, 첫 내려받기 계획안(선택지 A/B/C, 사진은 받지 않음). 선택 목록은 `data/inbox/_candidates/download_plan_*.jsonl` |
 | `pipeline/download.py` | 승인된 계획안대로 썸네일 받기 (동시 2개, 1초에 2장 이하, 약 10 Mbps 이하, Retry-After, 연속 3번 실패 시 멈춤, 장수·크기 상한, 이어받기). 학습·검증은 `data/inbox/<source>/`, 평가는 `data/eval_private/inbox/<source>/` |
 | `pipeline/after_download.py` | 받은 뒤 정리: 출처 목록, 위치 파일, 출처 표시 파일, 평가 해시 목록(`eval/hashes/eval_v1.txt`), 얼굴 선별(YuNet, D-021), 확인용 접촉 시트(`data/review/`) |
+| `pipeline/photo_checks.py` | 받은 사진 검사(표시만, 지우지 않음): 산이 보이나(렌더 하늘선, 500 m 밖 지형이 수평선 위 1°), 흐림(라플라시안 분산), 중복(64비트 pHash, 해밍 6 이하, 쪽을 넘으면 학습 쪽을 빼기 후보로). 결과 `data/manifest/photo_checks.csv`, `data/pipeline/checks.jsonl`, 접촉 시트 `data/review/` |
 | `pipeline/labels.py` | 라벨 파일 형식 검사(`validate_label`) |
-| `pipeline/tests/` | 위 도구의 테스트 (`test_manifest.py`, `test_attribution.py`, `test_candidates.py`, `test_split_plan.py`, `test_download.py`, `test_after_download.py`, 네트워크 안 씀). `.venv/Scripts/python -m pytest -q pipeline eval` |
+| `pipeline/tests/` | 위 도구의 테스트 (`test_manifest.py`, `test_attribution.py`, `test_candidates.py`, `test_split_plan.py`, `test_download.py`, `test_after_download.py`, `test_photo_checks.py`, 네트워크 안 씀). `.venv/Scripts/python -m pytest -q pipeline eval` |
 
-아직 없는 것: 흐림·중복·산이 보이나(렌더) 검사, 위치 지운 학습 사본(`data/photos/`), 수집함 등록, 자동 검사 5종, 라벨 초안 생성, 확인 화면(hana, M1).
+아직 없는 것: 위치 지운 학습 사본(`data/photos/`, 방법은 COLLECTION-PLAN 12절), 사진 내용으로 산 확인(하늘 분할 모델 뒤), 수집함 등록, 자동 검사 5종, 라벨 초안 생성, 확인 화면(hana, M1).

@@ -255,3 +255,19 @@
 - 얼굴 선별(YuNet, 점수 0.6 이상): 207장에서 검출(0.9 이상은 85장). 도로·사람 분류 또는 Mapillary 67장 더. 합계 274장은 `face_check=unchecked`, `split=inbox`(보류)이고 대표님 확인용 접촉 시트 18장이 `data/review/face_road_2026-12-18/`에 있음
 - 지금 나눈 것: 학습 172, 검증 54, 평가 266, 보류 274
 - 계획과 다른 점: 평가 사진은 `data/inbox/` 대신 `data/eval_private/inbox/`에 바로 받음(평가 README 1절). Mapillary 썸네일은 1장 약 0.12 MB로 짐작(0.5 MB)보다 작음
+
+## 12. 위치 지운 학습 사본 만드는 법 (D-024: 방법만, 대표님 얼굴 확인 뒤에 만듦)
+- 대상: 출처 목록(`data/manifest/photos.csv`)에서 `split`이 `train`/`val`이고 `face_check=clear`인 사진 중, 검사표(`data/manifest/photo_checks.csv`)에서 대표님이 고른 제외 규칙(산 안 보임, 흐림, 중복)에 걸리지 않은 사진
+- 방법: JPEG 바이트에서 APP1(EXIF, XMP), APP13(IPTC) 조각만 잘라 냄. 화소는 다시 압축하지 않음(무손실). 표준 라이브러리로 표식(marker)을 읽어 처리
+  - 위키미디어 썸네일은 회전이 이미 적용되어 있어 EXIF 방향 값을 지워도 그림이 돌아가지 않음. 혹시 방향 값이 1이 아닌 사진이 있으면 그 사진만 회전해 다시 저장하고 `modified`는 그대로 no(회전은 고친 것으로 보지 않음)
+- 이름: `data/photos/{train,val}/<photo_id>_1920.jpg` (앞 64자가 photo_id라 `eval.overlap`이 이름으로도 잡음)
+- 확인: 사본마다 GPS 칸이 없는지 PIL로 검사, 사본 목록으로 `eval.overlap --train-list` 실행, 장수와 크기를 `data/pipeline/log.csv`에
+- 원본(위치 포함)은 `data/inbox/`에 그대로 둠. 학습 코드는 `data/photos/`만 읽음
+
+## 13. 받은 사진 검사 결과 (2026-12-18, D-024, 표시만)
+- 산이 보이나(렌더): 766장 중 yes 728, maybe 38(평가 34, 대부분 북한산 묶음), no 0. 5분 24초
+  - **한계**: 방향을 아는 사진은 66장(Mapillary 60, EXIF 6)뿐이라 나머지 700장은 360°를 봄. 산 근처에서는 거의 늘 yes가 나와, "그 자리에서 산이 보일 수 있다"만 뜻하고 사진에 산이 찍혔는지는 아님(예: 우주에서 찍은 지구 사진도 yes)
+  - 위키미디어 방향 값(위치 틀 heading)은 받은 사진 중 280장에 있으나 값은 아직 조회하지 않음(새 API 요청 필요)
+- 지형 경계: dem_edge 2장(학습), 보는 방향 30 km 안에서 DEM 밖으로 나가는 광선이 있는 사진 32장
+- 흐림 의심(라플라시안 분산 30 미만): 8장(평가, Mapillary 7)
+- 중복(pHash 해밍 6 이하): 21쌍, 모두 평가-평가(c03 17쌍: 같은 사람 연속 사진, Mapillary 5쌍). 학습↔평가를 넘는 중복 0
