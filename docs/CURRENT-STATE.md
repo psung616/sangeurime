@@ -33,6 +33,6 @@
 
 ## 5. 아직 정하지 않은 것
 - 앱 이름 (보류)
-- 수집 웹페이지 사진 저장소 (Vercel Blob / Cloudflare R2)
+- 봉우리 DB와 ODbL 공유 조건 (OSM과 다른 지명 출처를 합칠지, `docs/LICENSES.md`. M1 전에 정함)
 - 모바일 앱 프레임워크 (M3 말)
 - 수익 모델 (M6)
