@@ -90,6 +90,8 @@
 - 학습 기반(3번 아이디어, 5번 대조학습)은 M3에서, **논문을 보고 우리가 다시 구현**. LandscapeAR 코드는 쓰지 않음
 
 ### 4.3 henry가 판단해야 할 것 (이 목록만 보면 됩니다)
+
+> **henry 판정 완료 (2026-12-20), `docs/LICENSES.md` 참조.** 요약: ImageNet·COCO 사전학습 가중치와 DINOv2는 조건부(내부 전용), COCO-Stuff는 조건부(CC BY·PD 사진만, 사람 사진 제외), SkyFinder 확인 중, GeoPose3K·CH1/CH2·CrossLocate 불가(허락 없으면), 논문 재구현은 저작권상 조건부·특허 확인 중. 처음부터 학습(D)은 바로 시작 가능.
 1. **ImageNet으로 사전학습한 가중치를 상업 앱에 쓸 수 있는가**: torchvision `MobileNet_V3_Large_Weights.IMAGENET1K_V1/V2`(백본), timm `mobilenetv4_conv_small.e2400_r224_in1k`. 가중치 자체 표기는 BSD-3/Apache-2.0이지만 ImageNet 약관은 비상업 연구 전용 [5][8]. 조건부라면 조건(예: 내부 실험만, 출시 전 재판정)
 2. **torchvision 분할 가중치 `LRASPP_MobileNet_V3_Large_Weights.COCO_WITH_VOC_LABELS_V1`**: COCO 이미지(Flickr 사진별 라이선스, NC 섞임 여부 확인 필요) + ImageNet 백본 [1][9]
 3. **DINOv2 ViT-S/14 가중치**: Apache-2.0이지만 학습 데이터에 ImageNet-22k가 그대로 들어 있음 [6][7]. 앱에 넣지 않고 내부 선생/라벨 초안으로만 쓸 때 가능한지
